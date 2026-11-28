@@ -1,0 +1,7 @@
+# Obsidian's own stylesheet is copied here for local previews only; never committed
+preview/vendor/
+.pi/
+.impeccable/
+.DS_Store
+__pycache__/
+*.pyc
