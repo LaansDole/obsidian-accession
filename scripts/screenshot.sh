@@ -28,8 +28,8 @@ trap 'rm -rf "$PROFILE"' EXIT
 # name | page | options (see preview/shell.js)
 SHOTS=(
   "research|research.html|"
-  "research-callouts|research.html|scroll=980"
-  "research-tasks|research.html|scroll=2060"
+  "research-callouts|research.html|scroll=1300"
+  "research-tasks|research.html|scroll=2210"
   "draft-live-preview|draft.html|outline"
   "memory-topic|memory-topic.html|"
   "memory-topic-live-preview|memory-topic-edit.html|"

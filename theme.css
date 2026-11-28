@@ -724,10 +724,24 @@ body:not(.accession-no-heading-markers) .markdown-reading-view > .markdown-previ
 }
 
 /* H2 carries a hairline: the section rule of a finding aid. */
-.markdown-rendered h2,
-.markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2 {
+.markdown-rendered h2 {
   padding-block-end: 0.25em;
   border-block-end: 1px solid var(--acc-rule);
+}
+
+/* In the editor a heading line is often followed directly by text, so the line carries its own
+   space below (padding, never margin: CodeMirror measures line boxes) and H2 draws its rule
+   inside that padding. */
+.markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-1, .HyperMD-header-3) {
+  padding-block-end: 0.3em;
+}
+
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2 {
+  padding-block-end: 0.75em;
+  background-image: linear-gradient(var(--acc-rule), var(--acc-rule));
+  background-repeat: no-repeat;
+  background-position: left bottom 0.45em;
+  background-size: 100% 1px;
 }
 
 /* Links: internal solid, unresolved dashed and blue-grey, external with an arrow. */
@@ -1017,7 +1031,7 @@ ul > li.task-list-item[data-task=">"],
    ruled card. The column itself stays plain so no line ever runs through the text. */
 body:not(.accession-no-card-ground) .markdown-preview-view.hermes-memory,
 body:not(.accession-no-card-ground) .markdown-source-view.hermes-memory .cm-scroller {
-  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), color-mix(in srgb, var(--acc-secondary) 22%, transparent) calc(100% - 1px));
+  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), color-mix(in srgb, var(--acc-secondary) 15%, transparent) calc(100% - 1px));
   background-size: 100% 0.75rem;
   background-attachment: local;
 }
