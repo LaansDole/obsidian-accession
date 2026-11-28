@@ -1,0 +1,1310 @@
+/*
+ * Accession - an archive reading room for Obsidian.
+ * https://github.com/LaansDole/obsidian-accession  (MIT)
+ *
+ * The frame (sidebars, tab bar, ribbon, status bar) is archival-box buff; the reading
+ * column is acid-free paper. One accent: conservation red. One recurring device: the
+ * accession label, a small mono uppercase tag used for every structural label.
+ * No network requests, no web fonts: system font stacks only.
+ *
+ * Contents
+ *   0  Style Settings          6  Reading column
+ *   1  Tokens (light / dark)   7  Callouts
+ *   2  Accent options          8  Checkboxes
+ *   3  Type and metrics        9  Hermes Memory
+ *   4  Workspace frame        10  Panels (properties, palette, canvas, outline)
+ *   5  File explorer          11  Options, motion, print
+ */
+
+/* @settings
+
+name: Accession
+id: accession
+settings:
+  - id: accession-heading-colour
+    title: Colour
+    type: heading
+    level: 2
+    collapsed: false
+  - id: accession-accent
+    title: Accent
+    description: The single accent colour, used for links, the active file, the custody rule, focus rings and ticked tasks.
+    type: class-select
+    allowEmpty: false
+    default: accession-accent-red
+    options:
+      - label: Conservation red
+        value: accession-accent-red
+      - label: Archival blue
+        value: accession-accent-blue
+      - label: Verdigris
+        value: accession-accent-verdigris
+      - label: Ochre
+        value: accession-accent-ochre
+  - id: accession-colourful-folders
+    title: Colourful top-level folders
+    description: Gives each top-level folder label its own muted hue, chosen from the folder's first letter.
+    type: class-toggle
+    default: false
+  - id: accession-heading-type
+    title: Type
+    type: heading
+    level: 2
+    collapsed: false
+  - id: accession-body-font
+    title: Body font
+    description: The typeface for notes. Interface text always uses the system sans.
+    type: class-select
+    allowEmpty: false
+    default: accession-body-serif
+    options:
+      - label: Ledger serif (Iowan Old Style)
+        value: accession-body-serif
+      - label: System sans
+        value: accession-body-sans
+      - label: Charter
+        value: accession-body-charter
+  - id: accession-heading-font
+    title: Heading font
+    description: The typeface for headings and the note title.
+    type: class-select
+    allowEmpty: false
+    default: accession-heading-serif
+    options:
+      - label: Ledger serif (Iowan Old Style)
+        value: accession-heading-serif
+      - label: System sans
+        value: accession-heading-sans
+      - label: Charter
+        value: accession-heading-charter
+  - id: accession-font-size-offset
+    title: Note text size offset
+    description: Added to Obsidian's own font size setting, in pixels, for notes only.
+    type: variable-number-slider
+    default: 0
+    min: -2
+    max: 4
+    step: 1
+    format: px
+  - id: accession-heading-layout
+    title: Layout
+    type: heading
+    level: 2
+    collapsed: false
+  - id: accession-readable-width
+    title: Readable line width
+    description: Caps the note column at about 46rem. Off by default, so prose runs the full width of the pane.
+    type: class-toggle
+    default: false
+  - id: accession-density
+    title: Density
+    description: Spacing of lines, paragraphs and sidebar rows.
+    type: class-select
+    allowEmpty: false
+    default: accession-density-comfortable
+    options:
+      - label: Comfortable
+        value: accession-density-comfortable
+      - label: Compact
+        value: accession-density-compact
+  - id: accession-focus-mode
+    title: Focus mode
+    description: Dims the sidebars, ribbon and status bar until the pointer or keyboard focus is on them.
+    type: class-toggle
+    default: false
+  - id: accession-heading-labels
+    title: Labels and hints
+    type: heading
+    level: 2
+    collapsed: false
+  - id: accession-no-heading-markers
+    title: Hide heading level markers
+    description: Removes the H1 to H3 accession labels shown in the margin beside headings.
+    type: class-toggle
+    default: false
+  - id: accession-no-box-labels
+    title: Hide file explorer box labels
+    description: Shows top-level folders as ordinary folders instead of ruled, labelled boxes.
+    type: class-toggle
+    default: false
+  - id: accession-no-card-ground
+    title: Hide Hermes Memory card ground
+    description: Removes the faint ruled catalogue-card lines behind Hermes Memory notes.
+    type: class-toggle
+    default: false
+  - id: accession-no-active-line
+    title: Hide active line hint
+    description: Removes the faint tint behind the line the cursor is on in the editor.
+    type: class-toggle
+    default: false
+
+*/
+
+/* ==========================================================================
+   1  Tokens
+   Every --acc-* colour is a plain hex value so tests/test_theme.py can check
+   WCAG contrast for each text and background pair in both modes.
+   ========================================================================== */
+
+.theme-light {
+  --acc-paper: #fbf7f0;
+  --acc-paper-raised: #fefcf8;
+  --acc-slip: #f6efe3;
+  --acc-frame: #f0e5d2;
+  --acc-frame-deep: #e8dbc5;
+  --acc-rule-soft: #e2d5c5;
+  --acc-rule: #cebaa2;
+  --acc-rule-strong: #8b7661;
+  --acc-ink: #291f18;
+  --acc-ink-muted: #5b4d40;
+  --acc-ink-faint: #6d5d4f;
+  --acc-secondary: #3b5972;
+  --acc-accent: #a32321;
+  --acc-on-accent: #fdfaf3;
+
+  --color-red: #963d3e;
+  --color-orange: #904607;
+  --color-yellow: #765806;
+  --color-green: #197037;
+  --color-cyan: #006d73;
+  --color-blue: #285e9f;
+  --color-purple: #694b96;
+  --color-pink: #8d3d67;
+
+  --color-base-00: #fbf7f0;
+  --color-base-05: #f8f2e7;
+  --color-base-10: #f6efe3;
+  --color-base-20: #f0e5d2;
+  --color-base-25: #e8dbc5;
+  --color-base-30: #e2d5c5;
+  --color-base-35: #cebaa2;
+  --color-base-40: #ad9377;
+  --color-base-50: #8b7661;
+  --color-base-60: #6d5d4f;
+  --color-base-70: #5b4d40;
+  --color-base-100: #291f18;
+
+  --acc-shadow: 0 1px 2px rgba(41, 31, 24, 0.08), 0 8px 24px -8px rgba(41, 31, 24, 0.22);
+}
+
+.theme-dark {
+  --acc-paper: #1b2220;
+  --acc-paper-raised: #242c2a;
+  --acc-slip: #151d1b;
+  --acc-frame: #0f1816;
+  --acc-frame-deep: #09110f;
+  --acc-rule-soft: #2b3430;
+  --acc-rule: #35403a;
+  --acc-rule-strong: #797c6f;
+  --acc-ink: #e7ddca;
+  --acc-ink-muted: #b9b09d;
+  --acc-ink-faint: #9f9787;
+  --acc-secondary: #98b9d1;
+  --acc-accent: #f6857a;
+  --acc-on-accent: #09110f;
+
+  --color-red: #f19e9b;
+  --color-orange: #eba57b;
+  --color-yellow: #cfb47c;
+  --color-green: #88ca95;
+  --color-cyan: #76c7cc;
+  --color-blue: #8cbaf7;
+  --color-purple: #c1a9ee;
+  --color-pink: #e89dc0;
+
+  --color-base-00: #1b2220;
+  --color-base-05: #1f2624;
+  --color-base-10: #212927;
+  --color-base-20: #242c2a;
+  --color-base-25: #2c3632;
+  --color-base-30: #35403a;
+  --color-base-35: #414c46;
+  --color-base-40: #566158;
+  --color-base-50: #797c6f;
+  --color-base-60: #9f9787;
+  --color-base-70: #b9b09d;
+  --color-base-100: #e7ddca;
+
+  --acc-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -8px rgba(0, 0, 0, 0.6);
+}
+
+/* Obsidian's variables, wired to the tokens above. */
+.theme-light,
+.theme-dark {
+  --acc-accent-wash: color-mix(in srgb, var(--acc-accent) 16%, transparent);
+  --acc-lift: color-mix(in srgb, var(--acc-ink) 6%, transparent);
+
+  --color-accent: var(--acc-accent);
+  --color-accent-1: var(--acc-accent);
+  --color-accent-2: var(--acc-accent);
+  --interactive-accent: var(--acc-accent);
+  --interactive-accent-hover: color-mix(in srgb, var(--acc-accent) 86%, var(--acc-ink));
+  --text-accent: var(--acc-accent);
+  --text-accent-hover: color-mix(in srgb, var(--acc-accent) 80%, var(--acc-ink));
+  --text-on-accent: var(--acc-on-accent);
+
+  --background-primary: var(--acc-paper);
+  --background-primary-alt: var(--acc-slip);
+  --background-secondary: var(--acc-frame);
+  --background-secondary-alt: var(--acc-frame-deep);
+  --background-modifier-hover: var(--acc-lift);
+  --background-modifier-active-hover: var(--acc-accent-wash);
+  --background-modifier-border: var(--acc-rule);
+  --background-modifier-border-hover: var(--acc-rule-strong);
+  --background-modifier-border-focus: var(--acc-accent);
+  --background-modifier-form-field: var(--acc-paper-raised);
+  --background-modifier-message: var(--acc-ink);
+
+  --text-normal: var(--acc-ink);
+  --text-muted: var(--acc-ink-muted);
+  --text-faint: var(--acc-ink-faint);
+  --text-selection: color-mix(in srgb, var(--acc-accent) 24%, transparent);
+  --text-highlight-bg: color-mix(in srgb, var(--acc-accent) 18%, transparent);
+  --caret-color: var(--acc-accent);
+
+  --divider-color: var(--acc-rule);
+  --divider-color-hover: var(--acc-accent);
+
+  --titlebar-background: var(--acc-frame-deep);
+  --titlebar-background-focused: var(--acc-frame-deep);
+  --titlebar-text-color: var(--acc-ink-muted);
+  --ribbon-background: var(--acc-frame-deep);
+  --ribbon-background-collapsed: var(--acc-frame-deep);
+  --tab-container-background: var(--acc-frame-deep);
+  --sidebar-tab-container-background: var(--acc-frame-deep);
+  --tab-background-active: var(--acc-paper);
+  --tab-outline-color: var(--acc-rule);
+  --tab-divider-color: var(--acc-rule);
+  --tab-text-color: var(--acc-ink-faint);
+  --tab-text-color-active: var(--acc-ink-muted);
+  --tab-text-color-focused: var(--acc-ink-muted);
+  --tab-text-color-focused-active: var(--acc-ink-muted);
+  --tab-text-color-focused-active-current: var(--acc-ink);
+  --file-header-background: var(--acc-paper);
+  --file-header-background-focused: var(--acc-paper);
+  --status-bar-background: var(--acc-frame-deep);
+  --status-bar-border-color: var(--acc-rule);
+  --status-bar-text-color: var(--acc-ink-muted);
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: color-mix(in srgb, var(--acc-ink) 16%, transparent);
+  --scrollbar-active-thumb-bg: color-mix(in srgb, var(--acc-ink) 34%, transparent);
+  --icon-color: var(--acc-ink-muted);
+  --icon-color-hover: var(--acc-ink);
+  --icon-color-active: var(--acc-accent);
+  --icon-color-focused: var(--acc-ink);
+
+  --nav-item-color: var(--acc-ink-muted);
+  --nav-item-color-hover: var(--acc-ink);
+  --nav-item-color-active: var(--acc-ink);
+  --nav-item-color-selected: var(--acc-ink);
+  --nav-item-color-highlighted: var(--acc-accent);
+  --nav-item-background-hover: var(--acc-lift);
+  --nav-item-background-active: var(--acc-lift);
+  --nav-item-background-selected: var(--acc-accent-wash);
+  --nav-indentation-guide-color: var(--acc-rule);
+  --nav-collapse-icon-color: var(--acc-ink-faint);
+  --nav-collapse-icon-color-collapsed: var(--acc-ink-faint);
+  --collapse-icon-color: var(--acc-ink-faint);
+  --collapse-icon-color-collapsed: var(--acc-accent);
+
+  --h1-color: var(--acc-ink);
+  --h2-color: var(--acc-ink);
+  --h3-color: var(--acc-ink);
+  --h4-color: var(--acc-ink);
+  --h5-color: var(--acc-ink-muted);
+  --h6-color: var(--acc-ink-muted);
+  --inline-title-color: var(--acc-ink);
+
+  --link-color: var(--acc-accent);
+  --link-color-hover: var(--text-accent-hover);
+  --link-external-color: var(--acc-accent);
+  --link-external-color-hover: var(--text-accent-hover);
+  --link-unresolved-color: var(--acc-secondary);
+  --link-unresolved-opacity: 1;
+  --link-unresolved-decoration-style: dashed;
+  --link-unresolved-decoration-color: color-mix(in srgb, var(--acc-secondary) 70%, transparent);
+
+  --tag-color: var(--acc-ink-muted);
+  --tag-color-hover: var(--acc-ink);
+  --tag-background: transparent;
+  --tag-background-hover: var(--acc-lift);
+  --tag-border-color: var(--acc-rule-strong);
+  --tag-border-color-hover: var(--acc-ink-muted);
+
+  --checkbox-color: transparent;
+  --checkbox-color-hover: var(--acc-accent-wash);
+  --checkbox-border-color: var(--acc-rule-strong);
+  --checkbox-border-color-hover: var(--acc-accent);
+  --checkbox-marker-color: var(--acc-accent);
+  --checklist-done-color: var(--acc-ink-faint);
+
+  --code-background: var(--acc-slip);
+  --code-border-color: var(--acc-rule-soft);
+  --code-normal: var(--acc-ink);
+  --code-comment: var(--acc-ink-faint);
+  --code-punctuation: var(--acc-ink-muted);
+  --code-operator: var(--acc-ink-muted);
+  --code-keyword: var(--color-red);
+  --code-important: var(--color-red);
+  --code-function: var(--color-blue);
+  --code-property: var(--color-cyan);
+  --code-string: var(--color-green);
+  --code-tag: var(--color-purple);
+  --code-value: var(--color-orange);
+
+  --table-border-color: var(--acc-rule);
+  --table-header-border-color: var(--acc-rule-strong);
+  --table-header-color: var(--acc-ink-muted);
+  --table-header-background: transparent;
+  --table-header-background-hover: var(--acc-lift);
+  --table-row-background-hover: var(--acc-lift);
+  --table-selection: var(--acc-accent-wash);
+  --table-selection-border-color: var(--acc-accent);
+
+  --blockquote-border-color: var(--acc-rule-strong);
+  --blockquote-color: var(--acc-ink-muted);
+  --hr-color: var(--acc-rule-strong);
+  --list-marker-color: var(--acc-rule-strong);
+  --list-marker-color-hover: var(--acc-ink-muted);
+  --list-marker-color-collapsed: var(--acc-accent);
+  --indentation-guide-color: var(--acc-rule);
+  --indentation-guide-color-active: var(--acc-rule-strong);
+  --footnote-divider-color: var(--acc-rule);
+  --footnote-id-color: var(--acc-ink-faint);
+  --embed-background: transparent;
+  --embed-border-top: 1px solid var(--acc-rule);
+  --embed-border-end: 1px solid var(--acc-rule);
+  --embed-border-bottom: 1px solid var(--acc-rule);
+  --embed-border-start: 1px solid var(--acc-rule);
+
+  --metadata-label-text-color: var(--acc-ink-faint);
+  --metadata-label-text-color-hover: var(--acc-ink-muted);
+  --metadata-divider-color: var(--acc-rule-soft);
+  --metadata-input-text-color: var(--acc-ink);
+  --pill-color: var(--acc-ink-muted);
+  --pill-color-hover: var(--acc-ink);
+  --pill-border-color: var(--acc-rule-strong);
+  --pill-border-color-hover: var(--acc-ink-muted);
+  --pill-background: transparent;
+  --pill-background-hover: var(--acc-lift);
+
+  --graph-node: var(--acc-ink-faint);
+  --graph-node-focused: var(--acc-accent);
+  --graph-node-tag: var(--color-yellow);
+  --graph-node-attachment: var(--color-cyan);
+  --graph-node-unresolved: var(--acc-secondary);
+  --graph-line: var(--acc-rule);
+  --graph-text: var(--acc-ink);
+
+  --canvas-background: var(--acc-frame);
+  --canvas-card-label-color: var(--acc-ink-faint);
+  --prompt-background: var(--acc-paper-raised);
+  --prompt-border-color: var(--acc-rule-strong);
+  --modal-background: var(--acc-paper);
+  --modal-border-color: var(--acc-rule-strong);
+  --menu-background: var(--acc-paper-raised);
+  --menu-border-color: var(--acc-rule);
+  --tooltip-background: var(--acc-ink);
+  --tooltip-color: var(--acc-paper);
+  --shadow-s: var(--acc-shadow);
+  --shadow-l: var(--acc-shadow);
+  --input-shadow: inset 0 0 0 1px var(--acc-rule);
+  --input-shadow-hover: inset 0 0 0 1px var(--acc-rule-strong);
+}
+
+/* ==========================================================================
+   2  Accent options (Style Settings > Accent). Red is the default.
+   ========================================================================== */
+
+.theme-light.accession-accent-red { --acc-accent: #a32321; --acc-on-accent: #fdfaf3; }
+.theme-light.accession-accent-blue { --acc-accent: #1c5293; --acc-on-accent: #fdfaf3; }
+.theme-light.accession-accent-verdigris { --acc-accent: #005e50; --acc-on-accent: #fdfaf3; }
+.theme-light.accession-accent-ochre { --acc-accent: #784e08; --acc-on-accent: #fdfaf3; }
+
+.theme-dark.accession-accent-red { --acc-accent: #f6857a; --acc-on-accent: #09110f; }
+.theme-dark.accession-accent-blue { --acc-accent: #8bbcef; --acc-on-accent: #09110f; }
+.theme-dark.accession-accent-verdigris { --acc-accent: #83cfbe; --acc-on-accent: #09110f; }
+.theme-dark.accession-accent-ochre { --acc-accent: #e8bd6d; --acc-on-accent: #09110f; }
+
+/* ==========================================================================
+   3  Type and metrics
+   ========================================================================== */
+
+body {
+  --acc-serif: "Iowan Old Style", "Palatino", "Book Antiqua", Georgia, serif;
+  --acc-charter: "Charter", "Bitstream Charter", "Iowan Old Style", Georgia, serif;
+  --acc-sans: -apple-system, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  --acc-heading-font: var(--acc-serif);
+  --acc-label-size: 0.6875rem;
+  --acc-label-tracking: 0.08em;
+  --accession-font-size-offset: 0px;
+
+  --font-text-theme: var(--acc-serif);
+  --font-interface-theme: var(--acc-sans);
+  --font-monospace-theme: "SF Mono", Menlo, ui-monospace, monospace;
+
+  --radius-s: 2px;
+  --radius-m: 3px;
+  --radius-l: 4px;
+  --radius-xl: 6px;
+
+  --h1-font: var(--acc-heading-font);
+  --h2-font: var(--acc-heading-font);
+  --h3-font: var(--acc-heading-font);
+  --h4-font: var(--acc-heading-font);
+  --h5-font: var(--acc-heading-font);
+  --h6-font: var(--acc-heading-font);
+  --inline-title-font: var(--acc-heading-font);
+  --h1-size: 1.8em;
+  --h2-size: 1.42em;
+  --h3-size: 1.18em;
+  --h4-size: 1.12em;
+  --h5-size: 1.04em;
+  --h6-size: 0.98em;
+  --h1-weight: 600;
+  --h2-weight: 600;
+  --h3-weight: 600;
+  --h4-weight: 600;
+  --h5-weight: 600;
+  --h6-weight: 500;
+  --h1-line-height: 1.18;
+  --h2-line-height: 1.25;
+  --h1-letter-spacing: -0.012em;
+  --h4-variant: all-small-caps;
+  --h5-variant: all-small-caps;
+  --h6-variant: all-small-caps;
+  --h4-letter-spacing: 0.07em;
+  --h5-letter-spacing: 0.07em;
+  --h6-letter-spacing: 0.07em;
+  --inline-title-size: 2.1em;
+  --inline-title-weight: 600;
+  --inline-title-line-height: 1.15;
+  --bold-weight: 650;
+
+  --link-decoration: underline;
+  --link-decoration-thickness: 1px;
+  --link-external-decoration: underline;
+  --link-weight: inherit;
+
+  --tag-size: 0.72em;
+  --tag-radius: 2px;
+  --tag-border-width: 1px;
+  --tag-padding-x: 0.5em;
+  --tag-padding-y: 0.28em;
+  --tag-weight: 500;
+  --pill-radius: 2px;
+
+  --checkbox-radius: 2px;
+  --code-size: 0.86em;
+  --code-radius: 2px;
+  --code-border-width: 1px;
+  --blockquote-border-thickness: 1px;
+  --blockquote-font-style: normal;
+  --embed-padding: var(--size-4-3) var(--size-4-4);
+  --callout-radius: 2px;
+  --callout-border-width: 0px;
+  --callout-padding: var(--size-4-3) var(--size-4-4);
+  --callout-title-size: var(--acc-label-size);
+  --callout-title-weight: 600;
+  --table-header-size: var(--acc-label-size);
+  --table-header-weight: 600;
+  --table-header-font: var(--font-monospace);
+  --footnote-size: 0.88em;
+  --metadata-label-font: var(--font-monospace);
+  --metadata-label-font-size: var(--acc-label-size);
+  --metadata-divider-width: 1px;
+
+  --tab-curve: 0px;
+  --tab-radius: 3px 3px 0 0;
+  --tab-radius-active: 3px 3px 0 0;
+  --tab-outline-width: 1px;
+  --tab-font-weight: 500;
+  --nav-item-radius: 2px;
+  --nav-item-weight-active: 600;
+  --status-bar-font-size: var(--acc-label-size);
+  --status-bar-radius: 0px;
+  --prompt-border-width: 1px;
+  --modal-radius: 4px;
+  --tooltip-radius: 2px;
+  --canvas-controls-radius: 2px;
+}
+
+body,
+body.accession-density-comfortable {
+  --line-height-normal: 1.6;
+  --p-spacing: 1rem;
+  --list-spacing: 0.12em;
+}
+
+body.accession-density-compact {
+  --line-height-normal: 1.45;
+  --p-spacing: 0.7rem;
+  --heading-spacing: 1.5rem;
+  --list-spacing: 0.02em;
+  --nav-item-padding: var(--size-2-1) var(--size-4-2) var(--size-2-1) var(--size-4-6);
+  --header-height: 34px;
+  --callout-padding: var(--size-4-2) var(--size-4-3);
+}
+
+body.accession-body-serif { --font-text-theme: var(--acc-serif); }
+body.accession-body-sans { --font-text-theme: var(--acc-sans); }
+body.accession-body-charter { --font-text-theme: var(--acc-charter); }
+body.accession-heading-serif { --acc-heading-font: var(--acc-serif); }
+body.accession-heading-sans { --acc-heading-font: var(--acc-sans); }
+body.accession-heading-charter { --acc-heading-font: var(--acc-charter); }
+
+.markdown-source-view,
+.markdown-preview-view {
+  font-size: calc(var(--font-preferred-size, var(--font-text-size)) + var(--accession-font-size-offset));
+}
+
+/* The accession label: one typed-label style for every structural label. */
+.view-header-title-parent,
+.status-bar,
+.markdown-rendered thead th,
+.cm-table-widget thead th,
+.markdown-rendered a.tag,
+.cm-s-obsidian span.cm-hashtag,
+.callout-title-inner,
+.markdown-embed-title,
+.file-embed-title,
+.metadata-properties-title,
+input.metadata-property-key-input,
+.canvas-node-label,
+.suggestion-hotkey,
+.suggestion-flair,
+.nav-folder-title[data-path="Hermes Memory"] .nav-folder-title-content::after,
+.hermes-memory .inline-title::before,
+.markdown-rendered.hermes-memory li > em:last-child,
+.markdown-rendered.hermes-memory li > em:has(+ a.tag:last-child),
+.markdown-source-view.hermes-memory .HyperMD-list-line-nobullet .cm-em {
+  font-family: var(--font-monospace);
+  font-size: var(--acc-label-size);
+  font-style: normal;
+  font-variant: normal;
+  font-weight: 500;
+  letter-spacing: var(--acc-label-tracking);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   4  Workspace frame
+   ========================================================================== */
+
+/* Tabs as file-folder tabs: a hairline top, and the open tab joins the paper under a red tape edge. */
+.workspace-split.mod-root .workspace-tab-header .workspace-tab-header-inner {
+  box-shadow: inset 0 1px 0 var(--acc-rule);
+}
+
+.workspace-split.mod-root .workspace-tab-header.is-active .workspace-tab-header-inner {
+  box-shadow: inset 0 2px 0 var(--acc-rule-strong);
+}
+
+.workspace-split.mod-root .mod-active .workspace-tab-header.is-active .workspace-tab-header-inner {
+  box-shadow: inset 0 2px 0 var(--acc-accent);
+}
+
+/* The breadcrumb is the note's running head. */
+.view-header-title-parent {
+  align-items: center;
+  color: var(--acc-ink-faint);
+}
+
+.view-header-title {
+  font-weight: 600;
+  color: var(--acc-ink);
+}
+
+/* Status bar: a thin ledger strip along the bottom of the frame. */
+body:not(.is-mobile) {
+  --status-bar-position: static;
+  --status-bar-border-width: 1px 0 0 0;
+}
+
+.status-bar {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sidebar tab icons: the open one carries the tape. */
+:is(.mod-left-split, .mod-right-split) .workspace-tab-header.is-active .workspace-tab-header-inner {
+  box-shadow: inset 0 -2px 0 var(--acc-accent);
+}
+
+/* ==========================================================================
+   5  File explorer: a finding aid. Top-level folders are boxes.
+   ========================================================================== */
+
+.tree-item-self.is-active,
+.nav-file-title.is-active {
+  box-shadow: inset 2px 0 0 var(--acc-accent);
+}
+
+body:not(.accession-no-box-labels) .nav-folder-title[data-path]:not([data-path*="/"]) {
+  margin-block-start: var(--size-4-2);
+  padding-block-start: var(--size-4-2);
+  border-block-start: 1px solid var(--acc-rule);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  color: var(--acc-box-hue, var(--acc-ink));
+}
+
+body:not(.accession-no-box-labels) .nav-folder-title[data-path]:not([data-path*="/"]) .nav-folder-title-content {
+  font-family: var(--font-monospace);
+  font-size: var(--acc-label-size);
+  font-weight: 600;
+  letter-spacing: var(--acc-label-tracking);
+  text-transform: uppercase;
+}
+
+/* Hermes Memory is the mirrored box: archival blue-grey, with its own label. */
+.nav-folder-title[data-path="Hermes Memory"] {
+  --acc-box-hue: var(--acc-secondary);
+  color: var(--acc-secondary);
+}
+
+.nav-folder-title[data-path="Hermes Memory"] .nav-folder-title-content::after {
+  content: "Mirror";
+  margin-inline-start: 0.75em;
+  padding: 0.1em 0.45em;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-size: 0.625rem;
+  white-space: nowrap;
+}
+
+/* Colourful top-level folders (Style Settings): a stable hue from the folder's first letter. */
+.accession-colourful-folders :where(.nav-folder-title:not([data-path*="/"])):where([data-path^="a" i], [data-path^="g" i], [data-path^="m" i], [data-path^="s" i], [data-path^="y" i]) { --acc-box-hue: var(--color-orange); }
+.accession-colourful-folders :where(.nav-folder-title:not([data-path*="/"])):where([data-path^="b" i], [data-path^="h" i], [data-path^="n" i], [data-path^="t" i], [data-path^="z" i]) { --acc-box-hue: var(--color-green); }
+.accession-colourful-folders :where(.nav-folder-title:not([data-path*="/"])):where([data-path^="c" i], [data-path^="i" i], [data-path^="o" i], [data-path^="u" i]) { --acc-box-hue: var(--color-purple); }
+.accession-colourful-folders :where(.nav-folder-title:not([data-path*="/"])):where([data-path^="d" i], [data-path^="j" i], [data-path^="p" i], [data-path^="v" i]) { --acc-box-hue: var(--color-cyan); }
+.accession-colourful-folders :where(.nav-folder-title:not([data-path*="/"])):where([data-path^="e" i], [data-path^="k" i], [data-path^="q" i], [data-path^="w" i]) { --acc-box-hue: var(--color-pink); }
+.accession-colourful-folders :where(.nav-folder-title:not([data-path*="/"])):where([data-path^="f" i], [data-path^="l" i], [data-path^="r" i], [data-path^="x" i]) { --acc-box-hue: var(--color-yellow); }
+
+.accession-colourful-folders .nav-folder-title:not([data-path*="/"]) {
+  color: var(--acc-box-hue, var(--acc-ink));
+}
+
+/* ==========================================================================
+   6  Reading column
+   ========================================================================== */
+
+/* Heading level markers: H1 to H3 accession labels in the margin (editor and reading view). */
+body:not(.accession-no-heading-markers) .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-1, .HyperMD-header-2, .HyperMD-header-3)::before,
+body:not(.accession-no-heading-markers) .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer > div > :is(h1, h2, h3)::before {
+  display: inline-block;
+  inline-size: 1.5rem;
+  margin-inline: -1.875rem 0.375rem;
+  vertical-align: middle;
+  font-family: var(--font-monospace);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: end;
+  color: var(--acc-ink-faint);
+}
+
+body:not(.accession-no-heading-markers) .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1::before,
+body:not(.accession-no-heading-markers) .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer > div > h1::before { content: "H1"; }
+body:not(.accession-no-heading-markers) .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2::before,
+body:not(.accession-no-heading-markers) .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer > div > h2::before { content: "H2"; }
+body:not(.accession-no-heading-markers) .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-3::before,
+body:not(.accession-no-heading-markers) .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer > div > h3::before { content: "H3"; }
+
+/* The fold arrow lives in the same margin: the marker steps aside while it shows. */
+@media (hover: hover) {
+  .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-1, .HyperMD-header-2, .HyperMD-header-3):hover::before,
+  .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer > div > :is(h1, h2, h3):hover::before {
+    opacity: 0;
+  }
+}
+
+.is-collapsed:is(h1, h2, h3)::before {
+  opacity: 0;
+}
+
+/* H2 carries a hairline: the section rule of a finding aid. */
+.markdown-rendered h2,
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2 {
+  padding-block-end: 0.25em;
+  border-block-end: 1px solid var(--acc-rule);
+}
+
+/* Links: internal solid, unresolved dashed and blue-grey, external with an arrow. */
+.markdown-rendered a,
+.cm-s-obsidian .cm-hmd-internal-link,
+.cm-s-obsidian .cm-link,
+.cm-s-obsidian .cm-url {
+  text-underline-offset: 0.18em;
+}
+
+.external-link {
+  padding-inline-end: 0;
+  background-image: none;
+}
+
+.external-link::after {
+  content: "";
+  display: inline-block;
+  inline-size: 0.62em;
+  block-size: 0.62em;
+  margin-inline-start: 0.2em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 2.5h5.5V8M9.5 2.5 2.5 9.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 2.5h5.5V8M9.5 2.5 2.5 9.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Tags are accession labels. */
+.markdown-rendered a.tag,
+.cm-s-obsidian span.cm-hashtag {
+  vertical-align: 0.08em;
+}
+
+/* Blockquotes: marginal notes. */
+.markdown-rendered blockquote,
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-quote {
+  font-size: 0.96em;
+}
+
+/* Rules: a double rule, as at the foot of a ledger column. */
+.markdown-rendered hr,
+.markdown-source-view.mod-cm6 .cm-line hr {
+  border-block-start: 3px double var(--hr-color);
+}
+
+/* Tables: ledger tables. Ruled rows, no column rules, numerals that line up. */
+.markdown-rendered table,
+.cm-table-widget table {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.markdown-rendered :is(th, td),
+.cm-table-widget :is(th, td) {
+  border-inline: 0;
+  border-block-start: 0;
+}
+
+.markdown-rendered thead th,
+.cm-table-widget thead th {
+  border-block-end: 1px solid var(--acc-rule-strong);
+  vertical-align: bottom;
+}
+
+.markdown-rendered tbody tr:last-child td,
+.cm-table-widget tbody tr:last-child td {
+  border-block-end: 3px double var(--acc-rule-strong);
+}
+
+/* Code: typed slips. */
+.markdown-rendered pre,
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+  line-height: 1.5;
+}
+
+/* Embeds: filed copies in a hairline frame, titled with a label. */
+.markdown-embed-title,
+.file-embed-title {
+  color: var(--acc-ink-faint);
+  text-align: start;
+}
+
+.inline-embed > .markdown-embed-title {
+  padding-block-end: 0;
+}
+
+.inline-embed > .markdown-embed-content > .markdown-preview-view {
+  padding-block-start: 0;
+}
+
+/* Images: a light mount. */
+.markdown-rendered .image-embed img,
+.markdown-source-view.mod-cm6 .image-embed img {
+  padding: 4px;
+  border: 1px solid var(--acc-rule);
+  border-radius: 2px;
+  background-color: var(--acc-paper-raised);
+}
+
+/* Footnotes: ruled off from the text, with mono references. */
+.markdown-rendered .footnotes {
+  margin-block-start: 2.5em;
+  padding-block-start: 0.5em;
+  border-block-start: 1px solid var(--acc-rule);
+  color: var(--acc-ink-muted);
+}
+
+.markdown-rendered .footnotes hr {
+  display: none;
+}
+
+.footnote-ref,
+.cm-s-obsidian .cm-footref {
+  font-family: var(--font-monospace);
+  font-size: 0.7em;
+  font-variant-numeric: tabular-nums;
+}
+
+kbd {
+  border: 1px solid var(--acc-rule);
+}
+
+/* ==========================================================================
+   7  Callouts: a tape edge and a label. Calm, except [!todo-next].
+   ========================================================================== */
+
+.callout {
+  border-inline-start: 2px solid var(--callout-color);
+  background-color: color-mix(in srgb, var(--callout-color) 6%, transparent);
+}
+
+.callout-title {
+  align-items: center;
+  gap: 0.5em;
+}
+
+.callout-content > :first-child {
+  margin-block-start: 0.5em;
+}
+
+.callout-content > :last-child {
+  margin-block-end: 0.15em;
+}
+
+.callout[data-callout="source"] {
+  --callout-color: var(--color-blue);
+  --callout-icon: lucide-book-open;
+}
+
+.callout[data-callout="provenance"] {
+  --callout-color: var(--color-cyan);
+  --callout-icon: lucide-fingerprint;
+}
+
+.callout[data-callout="memory"] {
+  --callout-color: var(--acc-secondary);
+  --callout-icon: lucide-archive;
+}
+
+.callout[data-callout="finding"] {
+  --callout-color: var(--color-green);
+  --callout-icon: lucide-microscope;
+}
+
+/* The next action: the one loud callout. */
+.callout[data-callout="todo-next"] {
+  --callout-color: var(--acc-accent);
+  --callout-icon: lucide-chevrons-right;
+  border: 1px solid var(--acc-accent);
+  border-inline-start-width: 6px;
+  background-color: var(--acc-accent-wash);
+}
+
+.callout[data-callout="todo-next"] .callout-title-inner {
+  font-weight: 700;
+}
+
+.callout[data-callout="todo-next"] .callout-content {
+  color: var(--acc-ink);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   8  Checkboxes: a red tick, plus alternate states.
+   - [x] done   - [>] deferred  - [<] scheduled  - [!] important  - [?] question
+   - [-] cancelled  - [/] in progress  - [*] star  - [i] info
+   ========================================================================== */
+
+input[type="checkbox"]:checked,
+input[type="checkbox"]:checked:hover {
+  border-color: var(--acc-task-colour, var(--acc-accent));
+}
+
+input[type="checkbox"]:checked::after {
+  background-color: var(--acc-task-colour, var(--acc-accent));
+  -webkit-mask-image: var(--acc-task-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3 5 8.7 9.5 3.5'/%3E%3C/svg%3E"));
+  -webkit-mask-position: center;
+  -webkit-mask-size: 78%;
+}
+
+:is(li, .HyperMD-task-line, input)[data-task=">"] {
+  --acc-task-colour: var(--acc-secondary);
+  --acc-task-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6h7M6.5 3 9.5 6l-3 3'/%3E%3C/svg%3E");
+}
+
+:is(li, .HyperMD-task-line, input)[data-task="<"] {
+  --acc-task-colour: var(--acc-secondary);
+  --acc-task-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='4.2'/%3E%3Cpath d='M6 3.6V6l1.7 1'/%3E%3C/svg%3E");
+}
+
+:is(li, .HyperMD-task-line, input)[data-task="!"] {
+  --acc-task-colour: var(--acc-accent);
+  --acc-task-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 2.4v4.4M6 9.4v.2'/%3E%3C/svg%3E");
+}
+
+:is(li, .HyperMD-task-line, input)[data-task="?"] {
+  --acc-task-colour: var(--color-yellow);
+  --acc-task-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.1 4.3a2 2 0 1 1 2.9 1.8c-.6.3-1 .7-1 1.3M6 9.5v.1'/%3E%3C/svg%3E");
+}
+
+:is(li, .HyperMD-task-line, input)[data-task="-"] {
+  --acc-task-colour: var(--acc-ink-faint);
+  --acc-task-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M3 6h6'/%3E%3C/svg%3E");
+}
+
+:is(li, .HyperMD-task-line, input)[data-task="/"] {
+  --acc-task-colour: var(--acc-accent);
+  --acc-task-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1.2a4.8 4.8 0 0 0 0 9.6z'/%3E%3Ccircle cx='6' cy='6' r='4.2' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+
+:is(li, .HyperMD-task-line, input)[data-task="*"] {
+  --acc-task-colour: var(--color-orange);
+  --acc-task-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m6 1.3 1.4 3 3.3.4-2.4 2.3.6 3.3L6 8.7l-2.9 1.6.6-3.3L1.3 4.7l3.3-.4z'/%3E%3C/svg%3E");
+}
+
+:is(li, .HyperMD-task-line, input)[data-task="i"] {
+  --acc-task-colour: var(--color-blue);
+  --acc-task-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 5.4v4.2M6 2.6v.2'/%3E%3C/svg%3E");
+}
+
+/* Important is the only filled box; cancelled reads as struck out like done. */
+:is(li, .HyperMD-task-line)[data-task="!"] .task-list-item-checkbox:checked,
+input.task-list-item-checkbox[data-task="!"]:checked {
+  background-color: var(--acc-accent);
+}
+
+:is(li, .HyperMD-task-line)[data-task="!"] .task-list-item-checkbox:checked::after,
+input.task-list-item-checkbox[data-task="!"]:checked::after {
+  background-color: var(--acc-on-accent);
+}
+
+ul > li.task-list-item[data-task="!"],
+.markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="!"] {
+  font-weight: 600;
+}
+
+ul > li.task-list-item[data-task="-"],
+.markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="-"] {
+  color: var(--checklist-done-color);
+  text-decoration: line-through;
+}
+
+ul > li.task-list-item[data-task=">"],
+.markdown-source-view.mod-cm6 .HyperMD-task-line[data-task=">"] {
+  color: var(--acc-ink-muted);
+}
+
+/* ==========================================================================
+   9  Hermes Memory
+   Notes written by mnemosyne-obsidian-mirror carry `cssclasses: [hermes-memory,
+   hermes-memory-index|topic|type]` and an #importance/high|medium|low tag in each
+   memory's meta line. Obsidian puts cssclasses on both the reading view and the editor.
+   ========================================================================== */
+
+/* Running head, so memory is never mistaken for the owner's own notes. */
+.hermes-memory .inline-title::before {
+  content: "Hermes Memory - read-only mirror";
+  display: block;
+  inline-size: fit-content;
+  margin-block-end: 0.9rem;
+  padding: 0.25em 0.6em;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  line-height: 1.4;
+  color: var(--acc-secondary);
+}
+
+/* Catalogue-card ground: faint ruling in the margins around the column, like the edge of a
+   ruled card. The column itself stays plain so no line ever runs through the text. */
+body:not(.accession-no-card-ground) .markdown-preview-view.hermes-memory,
+body:not(.accession-no-card-ground) .markdown-source-view.hermes-memory .cm-scroller {
+  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), color-mix(in srgb, var(--acc-secondary) 22%, transparent) calc(100% - 1px));
+  background-size: 100% 0.75rem;
+  background-attachment: local;
+}
+
+body:not(.accession-no-card-ground) .markdown-preview-view.hermes-memory > .markdown-preview-sizer,
+body:not(.accession-no-card-ground) .markdown-source-view.hermes-memory .cm-sizer {
+  background-color: var(--background-primary);
+  box-shadow: 0 0 0 1.375rem var(--background-primary);
+}
+
+/* Each memory is a catalogue entry: no bullet, a hairline between entries, the meta line as a label. */
+.markdown-rendered.hermes-memory ul:has(> li > em:last-child, > li > em + a.tag:last-child) {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.markdown-rendered.hermes-memory li:has(> em:last-child, > em + a.tag:last-child) {
+  margin-inline-start: 0;
+  padding: 0.7em 0 0.7em 1rem;
+  border-block-end: 1px solid var(--acc-rule);
+  border-inline-start: 3px solid transparent;
+}
+
+.markdown-rendered.hermes-memory li:has(> em:last-child, > em + a.tag:last-child) > .list-bullet {
+  display: none;
+}
+
+.markdown-rendered.hermes-memory li > em:last-child,
+.markdown-rendered.hermes-memory li > em:has(+ a.tag:last-child) {
+  display: block;
+  margin-block-start: 0.45em;
+  color: var(--acc-ink-faint);
+}
+
+/* Importance: the rule's weight and the label's wording both change, not just the colour. */
+.markdown-rendered.hermes-memory li:has(> em a.tag[href="#importance/high"], > a.tag[href="#importance/high"]) {
+  border-inline-start-color: var(--acc-accent);
+}
+
+.markdown-rendered.hermes-memory li:has(> em a.tag[href="#importance/medium"], > a.tag[href="#importance/medium"]) {
+  background: linear-gradient(var(--acc-rule-strong), var(--acc-rule-strong)) left / 1px 100% no-repeat border-box;
+}
+
+.markdown-rendered.hermes-memory li:has(> em a.tag[href="#importance/low"], > a.tag[href="#importance/low"]) {
+  color: var(--acc-ink-muted);
+}
+
+.markdown-rendered.hermes-memory a.tag[href^="#importance/"] {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  padding: 0.1875rem 0.375rem;
+  font-size: 0;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: baseline;
+}
+
+.markdown-rendered.hermes-memory a.tag[href^="#importance/"]::after {
+  font-size: 0.625rem;
+  line-height: 1;
+}
+
+.markdown-rendered.hermes-memory a.tag[href="#importance/high"] {
+  border-color: var(--acc-accent);
+  color: var(--acc-accent);
+  font-weight: 700;
+}
+
+.markdown-rendered.hermes-memory a.tag[href="#importance/high"]::after { content: "High"; }
+.markdown-rendered.hermes-memory a.tag[href="#importance/medium"]::after { content: "Medium"; }
+.markdown-rendered.hermes-memory a.tag[href="#importance/low"]::after { content: "Low"; }
+
+.markdown-rendered.hermes-memory a.tag[href="#importance/low"] {
+  border-style: dashed;
+  color: var(--acc-ink-faint);
+}
+
+/* Index note: topic and type lists as a two-column catalogue drawer on wide panes. */
+.markdown-rendered.hermes-memory-index ul {
+  columns: 2 18rem;
+  column-gap: 2.5rem;
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.markdown-rendered.hermes-memory-index ul > li {
+  margin-inline-start: 0;
+  padding: 0.5em 0.25em;
+  border-block-end: 1px solid var(--acc-rule);
+  break-inside: avoid;
+  color: var(--acc-ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.markdown-rendered.hermes-memory-index ul > li > .list-bullet {
+  display: none;
+}
+
+/* Live preview: the same entries, built from editor lines. */
+.markdown-source-view.hermes-memory .HyperMD-list-line-nobullet .cm-em {
+  color: var(--acc-ink-faint);
+}
+
+.markdown-source-view.hermes-memory .HyperMD-list-line-nobullet:has(.cm-em) {
+  padding-block-end: 0.6em;
+  border-block-end: 1px solid var(--acc-rule);
+}
+
+.markdown-source-view.hermes-memory .HyperMD-list-line:has(+ .HyperMD-list-line-nobullet .cm-em) {
+  padding-block-start: 0.6em;
+}
+
+.markdown-source-view.hermes-memory .cm-line:has(.cm-hashtag[class*="cm-tag-importance"][class*="high"]),
+.markdown-source-view.hermes-memory .cm-line:has(+ .cm-line .cm-hashtag[class*="cm-tag-importance"][class*="high"]) {
+  box-shadow: inset 3px 0 0 var(--acc-accent);
+}
+
+.markdown-source-view.hermes-memory .cm-line:has(.cm-hashtag[class*="cm-tag-importance"][class*="medium"]),
+.markdown-source-view.hermes-memory .cm-line:has(+ .cm-line .cm-hashtag[class*="cm-tag-importance"][class*="medium"]) {
+  box-shadow: inset 1px 0 0 var(--acc-rule-strong);
+}
+
+.markdown-source-view.hermes-memory .cm-line:has(+ .cm-line .cm-hashtag[class*="cm-tag-importance"][class*="low"]) {
+  color: var(--acc-ink-muted);
+}
+
+.markdown-source-view.hermes-memory .cm-hashtag[class*="cm-tag-importance"][class*="high"] {
+  border-color: var(--acc-accent);
+  color: var(--acc-accent);
+  font-weight: 700;
+}
+
+.markdown-source-view.hermes-memory .cm-hashtag[class*="cm-tag-importance"][class*="low"] {
+  border-style: dashed;
+  color: var(--acc-ink-faint);
+}
+
+/* ==========================================================================
+   10  Panels
+   ========================================================================== */
+
+/* Properties: keys are accession labels. */
+.metadata-properties-title {
+  color: var(--acc-ink-faint);
+}
+
+/* Command palette and quick switcher: a card catalogue drawer. */
+.prompt {
+  border-radius: 3px;
+  box-shadow: var(--acc-shadow);
+}
+
+.prompt-input-container {
+  border-block-end: 1px solid var(--acc-rule-strong);
+}
+
+.prompt .suggestion-item {
+  border-block-end: 1px solid var(--acc-rule-soft);
+  border-radius: 0;
+}
+
+.suggestion-item.is-selected {
+  box-shadow: inset 2px 0 0 var(--acc-accent);
+}
+
+.suggestion-hotkey,
+.suggestion-flair {
+  color: var(--acc-ink-faint);
+}
+
+.modal-title {
+  font-family: var(--acc-heading-font);
+  font-weight: 600;
+}
+
+.tooltip {
+  font-family: var(--font-monospace);
+  letter-spacing: 0.02em;
+}
+
+/* Canvas: cards are filed slips. The card's own colour stays on its border. */
+.canvas-node-container {
+  border-radius: 2px;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--acc-ink) 14%, transparent);
+}
+
+/* Outline: a level marker in front of each heading, by outline depth. */
+.workspace-leaf-content[data-type="outline"] .tree-item-inner::before {
+  content: "1";
+  display: inline-block;
+  inline-size: 1.1em;
+  margin-inline-end: 0.5em;
+  font-family: var(--font-monospace);
+  font-size: 0.625rem;
+  color: var(--acc-ink-faint);
+}
+
+.workspace-leaf-content[data-type="outline"] .tree-item .tree-item .tree-item-inner::before { content: "2"; }
+.workspace-leaf-content[data-type="outline"] .tree-item .tree-item .tree-item .tree-item-inner::before { content: "3"; }
+.workspace-leaf-content[data-type="outline"] .tree-item .tree-item .tree-item .tree-item .tree-item-inner::before { content: "4"; }
+.workspace-leaf-content[data-type="outline"] .tree-item .tree-item .tree-item .tree-item .tree-item .tree-item-inner::before { content: "5"; }
+.workspace-leaf-content[data-type="outline"] .tree-item .tree-item .tree-item .tree-item .tree-item .tree-item .tree-item-inner::before { content: "6"; }
+
+/* ==========================================================================
+   11  Options, motion, print
+   ========================================================================== */
+
+/* Prose runs the full width of the pane unless "Readable line width" is switched on. */
+body:not(.accession-readable-width) {
+  --file-line-width: 100%;
+}
+
+body.accession-readable-width {
+  --file-line-width: 46rem;
+}
+
+body.accession-readable-width .markdown-preview-view .markdown-preview-sizer,
+body.accession-readable-width .markdown-source-view.mod-cm6 .cm-sizer {
+  max-width: var(--file-line-width);
+  margin-inline: auto;
+}
+
+/* Active line hint. */
+body:not(.accession-no-active-line) .markdown-source-view.mod-cm6 .cm-line.cm-active {
+  background-color: color-mix(in srgb, var(--acc-ink) 3%, transparent);
+}
+
+/* Focus mode: the frame's contents step back until the pointer or keyboard is on them.
+   The dimming sits on the contents, so Obsidian's own sidebar animations are untouched. */
+body.accession-focus-mode:not(.is-mobile) :is(.mod-left-split, .mod-right-split) > .workspace-tabs,
+body.accession-focus-mode:not(.is-mobile) .workspace-ribbon > :is(.side-dock-actions, .side-dock-settings),
+body.accession-focus-mode:not(.is-mobile) .status-bar > .status-bar-item {
+  opacity: 0.35;
+  transition: opacity 150ms ease-out;
+}
+
+body.accession-focus-mode:not(.is-mobile) :is(.mod-left-split, .mod-right-split):is(:hover, :focus-within) > .workspace-tabs,
+body.accession-focus-mode:not(.is-mobile) .workspace-ribbon:is(:hover, :focus-within) > :is(.side-dock-actions, .side-dock-settings),
+body.accession-focus-mode:not(.is-mobile) .status-bar:is(:hover, :focus-within) > .status-bar-item {
+  opacity: 1;
+}
+
+/* Keyboard focus: a 2px ring in the accent. */
+:is(a, button, input, select, textarea, summary, [tabindex], .clickable-icon, .tree-item-self):focus-visible:not(.cm-content) {
+  outline: 2px solid var(--acc-accent);
+  outline-offset: 1px;
+}
+
+/* Hover is a paper lift: quick, and off entirely under reduced motion. */
+.tree-item-self,
+.clickable-icon,
+.suggestion-item,
+.markdown-rendered a,
+.task-list-item-checkbox {
+  transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out, box-shadow 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-item-self,
+  .clickable-icon,
+  .suggestion-item,
+  .markdown-rendered a,
+  .task-list-item-checkbox,
+  body.accession-focus-mode :is(.workspace-tabs, .side-dock-actions, .side-dock-settings, .status-bar-item) {
+    transition: none;
+  }
+}
+
+/* PDF export and print: white paper, black ink, no frame, whatever the accent option. */
+@media print {
+  body[class].theme-light,
+  body[class].theme-dark {
+    --acc-paper: #ffffff;
+    --acc-paper-raised: #ffffff;
+    --acc-slip: #f4f4f4;
+    --acc-ink: #000000;
+    --acc-ink-muted: #333333;
+    --acc-ink-faint: #555555;
+    --acc-rule-soft: #cccccc;
+    --acc-rule: #999999;
+    --acc-rule-strong: #555555;
+    --acc-secondary: #333333;
+    --acc-accent: #000000;
+    --acc-on-accent: #ffffff;
+  }
+
+  .markdown-preview-view.hermes-memory {
+    background-image: none;
+  }
+}
