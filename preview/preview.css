@@ -1,0 +1,50 @@
+/*
+ * Preview harness only - not part of the theme.
+ * Obsidian's editor (CodeMirror 6) injects its base layout rules with JavaScript, so they are
+ * not in app.css. These few rules stand in for them in the static live-preview replicas.
+ */
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+.cm-editor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.cm-scroller {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  height: 100%;
+  overflow-x: auto;
+}
+
+.cm-sizer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.cm-contentContainer {
+  display: flex;
+}
+
+.cm-content {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 100%;
+  margin: 0;
+  outline: none;
+}
+
+.cm-line {
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
