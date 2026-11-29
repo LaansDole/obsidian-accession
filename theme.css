@@ -396,7 +396,8 @@ settings:
   --graph-node-tag: var(--color-yellow);
   --graph-node-attachment: var(--color-cyan);
   --graph-node-unresolved: var(--acc-secondary);
-  --graph-line: var(--acc-rule);
+  /* Links are 1px lines: the plain rule colour is too faint to follow, most of all in dark. */
+  --graph-line: var(--acc-rule-strong);
   --graph-text: var(--acc-ink);
 
   --canvas-background: var(--acc-frame);
@@ -1029,9 +1030,10 @@ ul > li.task-list-item[data-task=">"],
 }
 
 /* Catalogue-card ground: faint ruling in the margins around the column, like the edge of a
-   ruled card. The column itself stays plain so no line ever runs through the text. */
-body:not(.accession-no-card-ground) .markdown-preview-view.hermes-memory,
-body:not(.accession-no-card-ground) .markdown-source-view.hermes-memory .cm-scroller {
+   ruled card. The column itself stays plain so no line ever runs through the text. Not on a
+   phone: the margins are too narrow there and the ruling reads as stray ticks. */
+body:not(.accession-no-card-ground, .is-phone) .markdown-preview-view.hermes-memory,
+body:not(.accession-no-card-ground, .is-phone) .markdown-source-view.hermes-memory .cm-scroller {
   background-image: linear-gradient(to bottom, transparent calc(100% - 1px), color-mix(in srgb, var(--acc-secondary) 15%, transparent) calc(100% - 1px));
   background-size: 100% 0.75rem;
   background-attachment: local;
@@ -1310,6 +1312,16 @@ body.accession-focus-mode:not(.is-mobile) .status-bar:is(:hover, :focus-within) 
 :is(a, button, input, select, textarea, summary, [tabindex], .clickable-icon, .tree-item-self):focus-visible:not(.cm-content) {
   outline: 2px solid var(--acc-accent);
   outline-offset: 1px;
+}
+
+/* Toggles: the ring stands clear of the filled track, and the thumb of a switched-on toggle
+   takes the on-accent colour (a white thumb on the light dark-mode accent is under 3:1). */
+.checkbox-container:focus-visible:not(.cm-content) {
+  outline-offset: 2px;
+}
+
+.checkbox-container.is-enabled {
+  --toggle-thumb-color: var(--acc-on-accent);
 }
 
 /* Hover is a paper lift: quick, and off entirely under reduced motion. */

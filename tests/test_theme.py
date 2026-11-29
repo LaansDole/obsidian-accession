@@ -49,11 +49,19 @@ class ManifestTest(unittest.TestCase):
         manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest, {
             "name": "Accession",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "minAppVersion": "1.13.0",
             "author": "LaansDole",
             "authorUrl": "https://github.com/LaansDole",
         })
+
+
+class ChangelogTest(unittest.TestCase):
+    def test_changelog_has_the_manifest_version(self):
+        version = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))["version"]
+        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("## [%s] - " % version, changelog)
+        self.assertIn("## [1.0.0] - 2026-11-28", changelog)
 
 
 class NoNetworkTest(unittest.TestCase):
@@ -150,6 +158,41 @@ class ContrastTest(unittest.TestCase):
             for variable, expected in WIRING.items():
                 with self.subTest(mode=mode, variable=variable):
                     self.assertEqual(tokens.get(variable), expected)
+
+
+class RoundTwoSurfacesTest(unittest.TestCase):
+    """Problems the round 2 renders revealed (docs/design/critique.md, Round 2)."""
+
+    def setUp(self):
+        self.body = css_body()
+        self.print_block = self.body[self.body.index("@media print"):]
+
+    def test_print_text_is_ink_in_dark_mode(self):
+        # Obsidian prints note text with `color: initial`: white when the colour scheme is dark.
+        self.assertIn("color-scheme: light", self.print_block)
+        self.assertRegex(self.print_block, r"\.print \.markdown-preview-view,[^{]*\{\s*color: var\(--acc-ink\)")
+
+    def test_print_drops_the_card_ground(self):
+        # must out-rank `body:not(.accession-no-card-ground) .markdown-preview-view.hermes-memory`
+        self.assertRegex(self.print_block, r"body\[class\] \.markdown-preview-view\.hermes-memory \{\s*background-image: none")
+
+    def test_modal_cover_is_themed_in_both_modes(self):
+        for mode in MODES:
+            tokens = custom_properties(".theme-" + mode)
+            self.assertIn("--acc-cover", custom_properties(".theme-" + mode))
+            self.assertEqual(tokens.get("--background-modifier-cover"), "var(--acc-cover)")
+
+    def test_phone_hides_heading_markers(self):
+        self.assertRegex(self.body, r"body\.is-phone:not\(\.accession-no-heading-markers\)[^{]*::before\s*\{\s*display: none")
+
+    def test_external_link_arrow_cannot_wrap_alone(self):
+        self.assertRegex(self.body, r"\.external-link::after \{\s*content: \"\\00A0\"")
+
+    def test_graph_lines_can_be_followed(self):
+        self.assertRegex(self.body, r"--graph-line: var\(--acc-rule-strong\)")
+        for mode in MODES:
+            tokens = custom_properties(".theme-" + mode)
+            self.assertGreaterEqual(contrast(tokens["--acc-rule-strong"], tokens["--acc-paper"]), 3)
 
 
 class ReadmeTest(unittest.TestCase):
