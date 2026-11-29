@@ -13,6 +13,10 @@ Light and dark, following the OS setting. One `theme.css`, no build step, no net
 | ![Hermes Memory index, light](docs/screenshots/memory-index-light.png) | ![Hermes Memory index, dark](docs/screenshots/memory-index-dark.png) |
 | ![Live preview with outline, light](docs/screenshots/draft-live-preview-light.png) | ![Live preview with outline, dark](docs/screenshots/draft-live-preview-dark.png) |
 | ![Quick switcher, light](docs/screenshots/quick-switcher-light.png) | ![Quick switcher, dark](docs/screenshots/quick-switcher-dark.png) |
+| ![Settings, CSS snippets, light](docs/screenshots/settings-snippets-light.png) | ![Settings, CSS snippets, dark](docs/screenshots/settings-snippets-dark.png) |
+| ![Canvas, light](docs/screenshots/canvas-light.png) | ![Canvas, dark](docs/screenshots/canvas-dark.png) |
+| ![Graph view replica, light](docs/screenshots/graph-light.png) | ![Graph view replica, dark](docs/screenshots/graph-dark.png) |
+| ![Snippets: cards and tag labels, light](docs/screenshots/snippets-cards-light.png) | ![Snippets: cards and tag labels, dark](docs/screenshots/snippets-cards-dark.png) |
 
 The screenshots are rendered from the static pages in `preview/` (synthetic content), not captured from Obsidian. More in [`docs/screenshots/`](docs/screenshots/).
 
@@ -100,6 +104,34 @@ Notes whose frontmatter carries `cssclasses: [hermes-memory, hermes-memory-<kind
 
 The classes and tags are written by the mnemosyne-obsidian-mirror script. Any note can opt in by adding the same `cssclasses`.
 
+## CSS snippets
+
+Eight optional snippets live in [`snippets/`](snippets/). Each file stands alone, starts with a comment that says what it does and how to use it, and uses Obsidian's own variables, so it also works under the default theme.
+
+To install: copy the files you want into `<vault>/.obsidian/snippets/` (Settings > Appearance > CSS snippets has a button that opens the folder), press the reload button there, and switch each one on.
+
+| Snippet | What it does | How to enable | How to use |
+| --- | --- | --- | --- |
+| `accession-cards.css` | Top-level lists become a responsive grid of filed slips. Reading view. | Per note | Frontmatter `cssclasses: cards`, then write ordinary lists. Nested items sit inside their slip. |
+| `accession-wide.css` | Tables, embeds, images and canvas embeds use the full pane while prose keeps its line width. Tables get a sticky header row and zebra rows. | Per note | Frontmatter `cssclasses: wide`. The break-out shows when a line width is on (Readable line width). |
+| `accession-typewriter.css` | In the editor, dims every line except the one being written. Lifts when the editor loses focus. | Global | Switch the snippet on to write, off to stop. |
+| `accession-tag-labels.css` | `#todo`, `#idea`, `#question`, `#source` and `#status/*` get their own label colour and a mark in front (square, asterisk, question mark, section sign, diamond). | Global | Write the tags as usual. |
+| `accession-callout-columns.css` | A `[!columns]` callout lays its children side by side; they stack on a narrow pane. | Global | `> [!columns]`, then nested callouts or lists separated by a blank `>` line. `[!columns\|titled] Title` keeps a title. |
+| `accession-image-plates.css` | An embedded image with alt text gets a caption with a mono plate number. With `plates`, consecutive images form a grid. | Global for captions, per note for the grid | `![[sheet.png\|Caption text]]`. For the grid: frontmatter `cssclasses: plates` and the images on consecutive lines. |
+| `accession-memory-compact.css` | Hermes Memory notes as a dense skim: meta lines and the card ground are hidden. | Global, only touches `.hermes-memory` notes | Switch on to skim, off to read in full. |
+| `accession-hide-chrome.css` | Ribbon icons, tab bar and header icons and the status bar fade out until hovered or focused by keyboard. Desktop only. | Global | Switch on for calm mode. Every control keeps its place. |
+
+`cssclasses` values can be combined: `cssclasses: [cards, wide, plates]`.
+
+| Light | Dark |
+| --- | --- |
+| ![Wide table and callout columns, light](docs/screenshots/snippets-wide-light.png) | ![Wide table and callout columns, dark](docs/screenshots/snippets-wide-dark.png) |
+| ![Image plates, light](docs/screenshots/snippets-plates-light.png) | ![Image plates, dark](docs/screenshots/snippets-plates-dark.png) |
+| ![Typewriter and hide chrome, light](docs/screenshots/snippets-typewriter-light.png) | ![Typewriter and hide chrome, dark](docs/screenshots/snippets-typewriter-dark.png) |
+| ![Memory compact, light](docs/screenshots/snippets-memory-compact-light.png) | ![Memory compact, dark](docs/screenshots/snippets-memory-compact-dark.png) |
+
+Known limits, also stated in each file: plate captions need a vault embed (`![[...]]`), and plate numbers count the images Obsidian has rendered, so they can restart in a very long note. In the editor, nested forms of the tag labels are only certain for `#status/*`.
+
 ## Graph colours
 
 The theme sets the graph node, line and text colours for both modes. To colour nodes by memory topic, run:
@@ -131,9 +163,12 @@ Python 3 standard library only.
 | Caret and selection | Use the accent colour. |
 | Outline | Shows each heading's level number. |
 | Quick switcher and command palette | Styled as a catalogue drawer; the selected row has the red rule. |
-| Canvas | Cards are styled as filed slips; a card's own canvas colour is kept. |
+| Canvas | Cards are styled as filed slips; a card's own canvas colour is kept. Group and edge labels are typed labels. |
+| Settings | Section groups are labelled like folder boxes; the open section has the red rule. |
+| Modal backdrop | A warm ink veil in light, a black one in dark, so the page behind steps back. |
 | Focus mode | Dims everything but the note. Toggle: Focus mode. |
-| PDF export and print | Black ink on white, no frame. |
+| PDF export and print | Black ink on white, no frame, in light and in dark mode. |
+| Phone | Heading markers are dropped where the margin is too narrow; the properties box keeps square corners. |
 | Reduced motion | Hover transitions are 150ms at most and removed under the OS reduce-motion setting. |
 
 ## No network
@@ -143,11 +178,14 @@ Python 3 standard library only.
 ## Development
 
 ```sh
-python3 -m unittest discover -s tests     # manifest, no-network, Style Settings wiring, contrast, graph script, README
+python3 -m unittest discover -s tests     # manifest, no-network, Style Settings wiring, contrast, snippets, graph script, README
 OBSIDIAN_APP_CSS=/path/to/obsidian/app.css scripts/screenshot.sh   # headless Chrome, writes docs/screenshots/
+scripts/screenshot.sh print              # only the shots whose name contains "print"
 ```
 
 `preview/` holds static replicas of the Obsidian workspace DOM. Obsidian's own stylesheet is not redistributable; the screenshot script copies it from `$OBSIDIAN_APP_CSS` into the gitignored `preview/vendor/`.
+
+Options in the page URL (see the top of `preview/shell.js`) render the surfaces a static page cannot reach on its own: `settings` and `palette` open those modals, `force` copies every `:hover` and `:focus-visible` rule onto a class so those states can be photographed, `mobile` builds the phone shell in a 390px frame, and `print` prints the note to PDF under `@media print`. The graph page is a static SVG replica that reads Obsidian's graph colour classes; it shows the tokens, not Obsidian's renderer.
 
 ## Licence
 
