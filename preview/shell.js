@@ -10,6 +10,13 @@
  *   scroll=600      scroll the note by that many pixels
  *   outline         show the outline in a right sidebar
  *   prompt          open the quick switcher
+ *   snippets=a+b    also load snippets/accession-a.css and snippets/accession-b.css
+ *   palette         open the command palette
+ *   settings        open Settings > Appearance
+ *   force           render hover and focus-visible states (and a tooltip) on a few controls;
+ *                   needs Chrome's --allow-file-access-from-files to read the stylesheets
+ *   mobile          phone shell (.is-mobile.is-phone): no sidebars, bottom navbar
+ *   print           what Obsidian's PDF export prints: body > .print > the rendered note
  */
 (function () {
   const options = Object.fromEntries(
@@ -21,6 +28,9 @@
   const body = document.body;
   if (options.dark) body.classList.replace("theme-light", "theme-dark");
   if (options.class) body.classList.add(...options.class.split("+"));
+  (options.snippets ? options.snippets.split("+") : []).forEach((name) => {
+    document.head.insertAdjacentHTML("beforeend", `<link rel="stylesheet" href="../snippets/accession-${name}.css">`);
+  });
 
   const paths = {
     file: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v5h6",
@@ -185,5 +195,103 @@
   if (options.scroll) {
     const scroller = leaf.querySelector(".markdown-preview-view, .cm-scroller");
     scroller.scrollTop = Number(options.scroll);
+  }
+
+  if (options.palette) {
+    // Obsidian's stylesheet adds the ": " after a command's prefix.
+    const command = (prefix, name, keys, selected) => `<div class="suggestion-item mod-complex${selected ? " is-selected" : ""}"><div class="suggestion-content"><div class="suggestion-title">${prefix ? `<span class="suggestion-prefix">${prefix.replace(": ", "")}</span>` : ""}<span>${name}</span></div></div><div class="suggestion-aux">${keys ? `<kbd class="suggestion-hotkey">${keys}</kbd>` : ""}</div></div>`;
+    body.insertAdjacentHTML("beforeend", `<div class="modal-container mod-dim"><div class="modal-bg" style="opacity: 0.85;"></div><div class="prompt"><div class="prompt-input-container"><input class="prompt-input" enterkeyhint="done" type="text" placeholder="Select a command..." value="toggle"><div class="prompt-input-cta"></div><div class="search-input-clear-button"></div></div><div class="prompt-results">${command("Editor: ", "Toggle checkbox status", "⌘ L", true)}${command("", "Toggle reading view", "⌘ E")}${command("", "Toggle left sidebar", "")}${command("Editor: ", "Toggle bold", "⌘ B")}${command("Editor: ", "Toggle fold on the current line", "")}${command("Style Settings: ", "Show style settings view", "")}</div><div class="prompt-instructions"><div class="prompt-instruction"><span class="prompt-instruction-command">↑↓</span><span>to navigate</span></div><div class="prompt-instruction"><span class="prompt-instruction-command">↵</span><span>to use</span></div><div class="prompt-instruction"><span class="prompt-instruction-command">esc</span><span>to dismiss</span></div></div></div></div>`);
+  }
+
+  if (options.settings) {
+    const nav = (name, glyph, active) => `<div class="vertical-tab-nav-item tappable${active ? " is-active" : ""}"><div class="vertical-tab-nav-item-icon">${icon(glyph)}</div><div class="vertical-tab-nav-item-title">${name}</div><div class="vertical-tab-nav-item-chevron"></div></div>`;
+    const item = (name, description, control) => `<div class="setting-item"><div class="setting-item-info"><div class="setting-item-name">${name}</div><div class="setting-item-description">${description}</div></div><div class="setting-item-control">${control}</div></div>`;
+    const heading = (name, description = "") => `<div class="setting-item setting-item-heading"><div class="setting-item-info"><div class="setting-item-name">${name}</div><div class="setting-item-description">${description}</div></div><div class="setting-item-control"></div></div>`;
+    const toggle = (on, extra = "") => `<div class="checkbox-container${on ? " is-enabled" : ""}${extra}" tabindex="0"><input type="checkbox" tabindex="-1"></div>`;
+    const snippet = (name, on) => `<div class="setting-item mod-toggle"><div class="setting-item-info"><div class="setting-item-name">${name}</div><div class="setting-item-description">Apply CSS snippet at "vault/.obsidian/snippets/${name}.css".</div></div><div class="setting-item-control">${toggle(on)}</div></div>`;
+    const learnMore = '<a href="https://example.org/css-snippets" class="external-link" target="_blank" rel="noopener nofollow">Learn more</a>';
+    body.insertAdjacentHTML("beforeend", `<div class="modal-container mod-dim"><div class="modal-bg" style="opacity: 0.85;"></div>
+      <div class="modal mod-settings mod-sidebar-layout"><div class="modal-close-button" aria-label="Close">${icon("x")}</div><div class="modal-header"><div class="modal-title"></div></div>
+      <div class="modal-content vertical-tabs-container">
+        <div class="vertical-tab-header"><div class="vertical-tab-header-group-container">
+          <div class="vertical-tab-header-group"><div class="vertical-tab-header-group-title">Options</div><div class="vertical-tab-header-group-items">${nav("General", "settings")}${nav("Editor", "edit")}${nav("Files and links", "files")}${nav("Appearance", "book", true)}${nav("Hotkeys", "command")}${nav("Core plugins", "canvas")}${nav("Community plugins", "plus")}</div></div>
+          <div class="vertical-tab-header-group"><div class="vertical-tab-header-group-title">Community plugins</div><div class="vertical-tab-header-group-items" data-section="community-plugins">${nav("Style Settings", "list")}</div></div>
+        </div></div>
+        <div class="vertical-tab-content-container"><div class="vertical-tab-content">
+          <div class="setting-group">${heading("Appearance")}<div class="setting-items">
+            ${item("Base color scheme", "Choose Obsidian's default color scheme.", '<select class="dropdown"><option>Adapt to system</option></select>')}
+            ${item("Accent color", "Choose the accent color used throughout the app.", `<span class="clickable-icon extra-setting-button" aria-label="Restore default">${icon("left")}</span><input type="color" value="#a32321">`)}
+            ${item("Themes", "Manage installed themes and browse community themes.", '<select class="dropdown"><option>Accession</option></select><button class="mod-cta">Manage</button>')}
+          </div></div>
+          <div class="setting-group">${heading("Font")}<div class="setting-items">
+            ${item("Interface font", "Set base font for all of Obsidian.", "<button>Manage</button>")}
+            ${item("Font size", "Font size in pixels that affects editor and preview.", `<span class="clickable-icon extra-setting-button" aria-label="Restore default">${icon("left")}</span><input class="slider" type="range" min="10" max="30" step="1" value="17">`)}
+            ${item("Quick font size adjustment", "Adjust the font size using Ctrl + Scroll, or using the trackpad pinch-zoom gesture.", toggle(false))}
+          </div></div>
+          <div class="setting-group mod-list">${heading("CSS snippets", `Add CSS files to your vault to customise the look of the app. ${learnMore}`)}<div class="setting-items">
+            <div class="setting-item mod-empty-state"><div class="setting-item-info"><div class="setting-item-name">No CSS snippets found in the snippets folder.</div><div class="setting-item-description">The folder is "vault/.obsidian/snippets". ${learnMore}</div></div><div class="setting-item-control"><span class="clickable-icon extra-setting-button" aria-label="Reload snippets">${icon("copy")}</span><span class="clickable-icon extra-setting-button" aria-label="Open snippets folder">${icon("files")}</span></div></div>
+            ${snippet("accession-cards", true)}${snippet("accession-tag-labels", true)}${snippet("accession-typewriter", false)}
+          </div></div>
+          <div class="setting-group"><div class="setting-items"><div class="message mod-info setting-message">Snippets are applied on top of the active theme. ${learnMore}</div>
+            ${item("Search settings", "A text field, to show the input ground and its focus ring.", '<input type="text" placeholder="Search..." value="snippet">')}</div></div>
+        </div></div>
+      </div></div></div>`);
+    // settings=420 scrolls the open section, e.g. down to CSS snippets.
+    if (Number(options.settings) > 1) document.querySelector(".vertical-tab-content").scrollTop = Number(options.settings);
+  }
+
+  if (options.mobile) {
+    body.classList.add("is-mobile", "is-phone");
+    app.querySelector(".mod-root .workspace-tabs").classList.add("mod-visible");
+    app.querySelectorAll(".workspace-ribbon, .mod-left-split, .status-bar, .mod-root .workspace-tab-header-container").forEach((el) => el.remove());
+    app.querySelector(".workspace").classList.remove("is-left-sidedock-open");
+    const action = (name, label) => `<div class="mobile-navbar-action clickable-icon" aria-label="${label}">${icon(name)}</div>`;
+    app.insertAdjacentHTML("beforeend", `<div class="mobile-navbar"><div class="mobile-navbar-actions">${action("left", "Navigate back")}${action("right", "Navigate forward")}${action("search", "Quick switcher")}${action("plus", "New tab")}${action("files", "Tabs")}${action("list", "Menu")}</div></div>`);
+  }
+
+  if (options.force) {
+    // Copies of every rule that mentions :hover or :focus-visible, with the pseudo-class swapped for a
+    // class, so the real declarations render in a static screenshot.
+    let css = "";
+    [...document.styleSheets].forEach((sheet) => {
+      let rules = [];
+      try { rules = [...sheet.cssRules]; } catch (error) { console.warn("force: cannot read", sheet.href); }
+      rules.forEach((rule) => {
+        if (/:hover|:focus-visible/.test(rule.cssText)) css += rule.cssText.replaceAll(":hover", ".pv-hover").replaceAll(":focus-visible", ".pv-focus") + "\n";
+      });
+    });
+    document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
+    const first = (selector) => document.querySelector(selector);
+    const hover = (el) => { for (let node = el; node && node !== body; node = node.parentElement) node.classList.add("pv-hover"); };
+    const tip = (el, text, side) => {
+      const box = el.getBoundingClientRect();
+      // Obsidian keeps a tooltip inside the window; do the same for one that sits near the right edge.
+      const at = side === "right" ? `top: ${box.top + box.height / 2 - 12}px; left: ${box.right + 8}px; transform: none;` : `top: ${box.bottom + 8}px; left: ${Math.min(box.left + box.width / 2, innerWidth - 60)}px; width: max-content;`;
+      body.insertAdjacentHTML("beforeend", `<div class="tooltip${side === "right" ? " mod-right" : ""}" style="${at}">${text}<div class="tooltip-arrow"></div></div>`);
+    };
+    [
+      '.nav-file-title[data-path="Research/Screening log.md"]', '.side-dock-ribbon-action[aria-label="Open graph view"]',
+      ".mod-root .workspace-tab-header:nth-child(2)", ".markdown-rendered a.internal-link", ".markdown-rendered tbody tr:nth-child(2)",
+      ".modal button:not(.mod-cta)", ".modal .setting-item:nth-child(2)", ".canvas-node:nth-of-type(2)", ".graph-controls-button",
+    ].map(first).filter(Boolean).forEach(hover);
+    [
+      '.nav-file-title[data-path="Drafts/Methods chapter.md"]', '.side-dock-ribbon-action[aria-label="Settings"]',
+      ".view-actions .view-action:last-child", ".markdown-rendered a.external-link", ".markdown-rendered a.tag", ".task-list-item-checkbox",
+      ".modal button.mod-cta", ".modal .checkbox-container:not(.is-enabled)", '.modal input[type="text"]', ".modal .vertical-tab-nav-item:nth-child(2)",
+    ].map(first).filter(Boolean).forEach((el) => el.classList.add("pv-focus"));
+    const ribbon = first('.side-dock-ribbon-action[aria-label="Open graph view"]');
+    if (ribbon) tip(ribbon, "Open graph view", "right");
+    const action = first(".view-actions .view-action:last-child");
+    if (action) tip(action, "More options", "below");
+  }
+
+  if (options.print) {
+    const sheet = document.createElement("div");
+    sheet.className = "print";
+    const view = leaf.querySelector(".markdown-preview-view");
+    view.classList.remove("show-properties"); // the export does not print properties
+    sheet.append(view);
+    body.append(sheet);
+    app.remove();
   }
 })();

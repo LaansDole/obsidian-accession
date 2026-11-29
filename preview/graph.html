@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accession preview - graph view</title>
+<!-- Synthetic content. Obsidian draws the graph on a WebGL canvas and reads its colours from the
+     .graph-view.color-* classes; this page is a static SVG replica that reads the same classes, so it
+     shows the theme's graph tokens, not Obsidian's renderer. The colour groups are the ones
+     scripts/graph_colors.py writes. -->
+<link rel="stylesheet" href="vendor/app.css">
+<link rel="stylesheet" href="preview.css">
+<link rel="stylesheet" href="../theme.css">
+<style>
+  .graph-replica { display: block; width: 100%; height: 100%; }
+  .graph-replica text { font-family: var(--font-interface); font-size: 12px; text-anchor: middle; }
+</style>
+</head>
+<body class="theme-light mod-macos obsidian-app show-inline-title show-ribbon show-view-header is-focused" data-path="Graph view.md">
+<div class="workspace-leaf-content" data-type="graph">
+<div class="view-content" style="position: relative; padding: 0; overflow: hidden;">
+  <svg class="graph-replica" viewBox="0 0 1400 800" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Static replica of the graph view"></svg>
+  <div class="graph-controls">
+    <div class="clickable-icon graph-controls-button mod-close" aria-label="Close" data-icon="x"></div>
+    <div class="clickable-icon graph-controls-button mod-reset" aria-label="Restore default settings" data-icon="left"></div>
+    <div class="tree-item graph-control-section mod-filter"><div class="tree-item-self mod-collapsible"><div class="tree-item-icon collapse-icon heading-collapse-indicator"></div><div class="tree-item-inner"><header class="graph-control-section-header">Filters</header></div></div>
+      <div class="tree-item-children">
+        <div class="setting-item mod-search-setting"><div class="setting-item-info"></div><div class="setting-item-control"><div class="search-input-container"><input enterkeyhint="search" type="search" spellcheck="false" placeholder="Search files..."><div class="search-input-clear-button"></div></div></div></div>
+        <div class="setting-item mod-toggle"><div class="setting-item-info"><div class="setting-item-name">Tags</div></div><div class="setting-item-control"><div class="checkbox-container is-enabled mod-small"><input type="checkbox" tabindex="0"></div></div></div>
+        <div class="setting-item mod-toggle"><div class="setting-item-info"><div class="setting-item-name">Attachments</div></div><div class="setting-item-control"><div class="checkbox-container is-enabled mod-small"><input type="checkbox" tabindex="0"></div></div></div>
+        <div class="setting-item mod-toggle"><div class="setting-item-info"><div class="setting-item-name">Existing files only</div></div><div class="setting-item-control"><div class="checkbox-container mod-small"><input type="checkbox" tabindex="0"></div></div></div>
+      </div></div>
+    <div class="tree-item graph-control-section mod-color-groups"><div class="tree-item-self mod-collapsible"><div class="tree-item-icon collapse-icon heading-collapse-indicator"></div><div class="tree-item-inner"><header class="graph-control-section-header">Groups</header></div></div>
+      <div class="tree-item-children"><div class="graph-color-groups-container">
+        <div class="graph-color-group"><input type="text" spellcheck="false" value='path:"Hermes Memory/Topics/Seed library.md"'><input type="color" value="#c58043"><div class="clickable-icon" aria-label="Delete group" data-icon="x"></div></div>
+        <div class="graph-color-group"><input type="text" spellcheck="false" value='path:"Hermes Memory/Topics/Tide tables.md"'><input type="color" value="#5aa66c"><div class="clickable-icon" aria-label="Delete group" data-icon="x"></div></div>
+        <div class="graph-color-group"><input type="text" spellcheck="false" value='path:"Hermes Memory/Types"'><input type="color" value="#6d8aa3"><div class="clickable-icon" aria-label="Delete group" data-icon="x"></div></div>
+      </div><div class="graph-color-button-container"><button class="mod-cta">New group</button></div></div></div>
+    <div class="tree-item graph-control-section mod-display is-collapsed"><div class="tree-item-self mod-collapsible"><div class="tree-item-icon collapse-icon heading-collapse-indicator is-collapsed"></div><div class="tree-item-inner"><header class="graph-control-section-header">Display</header></div></div></div>
+  </div>
+</div>
+</div>
+<script>
+// id: [x, y, radius, kind, label]. kind is one of Obsidian's .graph-view.color-fill-* classes, or a group colour.
+const nodes = {
+  index: [540, 400, 13, "#cb473f", "Hermes Memory Index"],
+  seed: [380, 300, 10, "#c58043", "Seed library"], tide: [700, 290, 10, "#5aa66c", "Tide tables"],
+  field: [420, 540, 9, "#5897d6", "Field recordings"], general: [690, 520, 7, "#ba77b4", "General"],
+  facts: [560, 220, 8, "#6d8aa3", "Facts"], prefs: [560, 590, 8, "#6d8aa3", "Preferences"],
+  review: [210, 250, 11, "color-fill-focused", "Marsh seed bank review"], sheet: [130, 390, 7, "color-fill", "Extraction sheet"],
+  log: [250, 440, 6, "color-fill", "Screening log"], methods: [880, 380, 9, "color-fill", "Methods chapter"],
+  abstract: [960, 250, 6, "color-fill", "Abstract v2"], reading: [860, 580, 6, "color-fill", "Reading list"],
+  depth: [300, 130, 6, "color-fill-unresolved", "Core depth conversion"], gauge: [830, 150, 6, "color-fill-unresolved", "Tide gauge record"],
+  tagTodo: [120, 560, 6, "color-fill-tag", "#todo"], tagSource: [260, 640, 6, "color-fill-tag", "#source"],
+  map: [1000, 480, 6, "color-fill-attachment", "station-map.png"], plate: [760, 690, 6, "color-fill-attachment", "sheet-014.png"],
+};
+const links = "index-seed index-tide index-field index-general index-facts index-prefs seed-facts tide-facts field-prefs general-prefs review-seed review-sheet review-log review-depth review-tagSource sheet-log sheet-tagTodo methods-tide methods-abstract methods-map methods-reading methods-gauge reading-plate reading-general log-tagTodo field-tagSource".split(" ");
+const focused = "review";
+let svg = "";
+links.forEach((link) => {
+  const [a, b] = link.split("-");
+  const lit = a === focused || b === focused;
+  svg += `<line class="graph-view ${lit ? "color-line-highlight" : "color-line"}" x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}" stroke="currentColor" stroke-width="${lit ? 1.5 : 1}"/>`;
+});
+Object.entries(nodes).forEach(([id, [x, y, r, kind, label]]) => {
+  const group = kind.startsWith("#");
+  svg += `<circle ${group ? `fill="${kind}"` : `class="graph-view ${kind}" fill="currentColor"`} cx="${x}" cy="${y}" r="${r}"/>`;
+  if (id === focused) svg += `<circle class="graph-view color-circle" fill="none" stroke="currentColor" stroke-width="2" cx="${x}" cy="${y}" r="${r + 4}"/>`;
+  svg += `<text class="graph-view color-text" fill="currentColor" x="${x}" y="${y + r + 17}">${label}</text>`;
+});
+document.querySelector(".graph-replica").innerHTML = svg;
+</script>
+<script src="shell.js"></script>
+</body>
+</html>
