@@ -1,0 +1,39 @@
+/*
+ * accession-memory-compact.css - Part of Accession (https://github.com/LaansDole/obsidian-accession)
+ *
+ * What it does:
+ *   A dense skim view of Hermes Memory notes (notes with `cssclasses: hermes-memory`, written
+ *   by mnemosyne-obsidian-mirror). In reading view it hides each memory's meta line (date,
+ *   importance, id) and tightens the entries; in both views it removes the ruled card ground.
+ *   Under Accession the importance rule on the left of each entry stays, so high-importance
+ *   memories are still marked. The meta lines are only hidden, never removed: disable the
+ *   snippet, or open the note in the editor, to see them.
+ *
+ * How to use:
+ *   Global, but it only touches notes that already carry the `hermes-memory` class. Enable the
+ *   snippet to skim, disable it to read in full. No cssclasses to add, no markdown.
+ *
+ * Under the default theme it hides the same meta lines and does nothing else.
+ */
+
+.markdown-preview-view.hermes-memory li > em:last-child,
+.markdown-preview-view.hermes-memory li > em:has(+ a.tag:last-child),
+.markdown-preview-view.hermes-memory li > em + a.tag:last-child,
+.markdown-preview-view.hermes-memory li > br:has(+ em:last-child, + em + a.tag:last-child) {
+  display: none;
+}
+
+.markdown-preview-view.hermes-memory li:has(> em:last-child, > em + a.tag:last-child) {
+  padding-block: 0.3em;
+  line-height: var(--line-height-tight);
+}
+
+.markdown-preview-view.hermes-memory,
+.markdown-source-view.hermes-memory .cm-scroller {
+  background-image: none !important;
+}
+
+.markdown-preview-view.hermes-memory > .markdown-preview-sizer,
+.markdown-source-view.hermes-memory .cm-sizer {
+  box-shadow: none !important;
+}

@@ -1,0 +1,71 @@
+/*
+ * accession-cards.css - Part of Accession (https://github.com/LaansDole/obsidian-accession)
+ *
+ * What it does:
+ *   Lays a note's top-level lists out as a responsive grid of filed slips. Good for index
+ *   notes, topic lists and reading lists. Nested lists stay ordinary lists inside their slip.
+ *   Numbered lists keep their number as a small slip number. Task lists are left alone.
+ *   Reading view only: the editor keeps plain lines so editing stays predictable.
+ *
+ * How to use:
+ *   Enable the snippet, then add to the note's frontmatter:
+ *
+ *     ---
+ *     cssclasses: cards
+ *     ---
+ *
+ *     - [[Field recordings]] (14)
+ *       - last filed this week
+ *     - [[Seed library]] (8)
+ *
+ * Uses Obsidian's own variables, so it also works under the default theme.
+ */
+
+.markdown-preview-view.cards .markdown-preview-sizer > div > :is(ul, ol):not(.contains-task-list) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--size-4-3);
+  padding-inline-start: 0;
+  list-style: none;
+  counter-reset: accession-slip;
+}
+
+.markdown-preview-view.cards .markdown-preview-sizer > div > :is(ul, ol):not(.contains-task-list) > li {
+  margin: 0;
+  padding: var(--size-4-3) var(--size-4-4);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background-color: var(--background-primary-alt);
+  counter-increment: accession-slip;
+}
+
+.markdown-preview-view.cards .markdown-preview-sizer > div > :is(ul, ol):not(.contains-task-list) > li > :is(.list-bullet, .list-collapse-indicator) {
+  display: none;
+}
+
+/* A numbered list keeps its order: the number sits on the slip as a typed label. */
+.markdown-preview-view.cards .markdown-preview-sizer > div > ol > li::before {
+  content: counter(accession-slip, decimal-leading-zero);
+  display: block;
+  margin-block-end: var(--size-2-2);
+  font-family: var(--font-monospace);
+  font-size: var(--font-smallest);
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+}
+
+/* Nested lists read as the slip's own notes. */
+.markdown-preview-view.cards .markdown-preview-sizer > div > :is(ul, ol) > li > :is(ul, ol) {
+  --indentation-guide-width: 0px;
+  margin-block: var(--size-2-3) 0;
+  padding-inline-start: 1.25em;
+  font-size: var(--font-small);
+  color: var(--text-muted);
+}
+
+@media print {
+  .markdown-preview-view.cards .markdown-preview-sizer > div > :is(ul, ol) > li {
+    break-inside: avoid;
+    background-color: transparent;
+  }
+}

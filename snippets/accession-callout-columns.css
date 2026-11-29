@@ -1,0 +1,69 @@
+/*
+ * accession-callout-columns.css - Part of Accession (https://github.com/LaansDole/obsidian-accession)
+ *
+ * What it does:
+ *   A [!columns] callout becomes an invisible layout box: whatever is inside it (callouts,
+ *   lists, paragraphs, images) sits side by side in equal columns. When the pane is too narrow
+ *   for two columns of about 14rem, the columns stack. Works in reading view and live preview.
+ *   The box's own title is hidden unless you ask for it with [!columns|titled].
+ *
+ * How to use:
+ *   Global. Enable the snippet, then nest blocks inside a columns callout. A blank quoted
+ *   line (>) separates one column from the next:
+ *
+ *     > [!columns]
+ *     > > [!source] Included
+ *     > > 41 studies
+ *     >
+ *     > > [!finding] Excluded
+ *     > > 212 studies
+ *     >
+ *     > - a plain list
+ *     > - is a column too
+ *
+ *     > [!columns|titled] Screening result
+ *     > ...
+ *
+ * Uses Obsidian's own variables, so it also works under the default theme.
+ */
+
+.callout[data-callout="columns"] {
+  --callout-color: transparent;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+  mix-blend-mode: normal;
+}
+
+.callout[data-callout="columns"]:not([data-callout-metadata~="titled"]) > .callout-title {
+  display: none;
+}
+
+.callout[data-callout="columns"] > .callout-title {
+  padding: 0;
+  color: var(--text-muted);
+}
+
+.callout[data-callout="columns"] > .callout-title > .callout-icon {
+  display: none;
+}
+
+.callout[data-callout="columns"] > .callout-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--size-4-4);
+  align-items: start;
+  padding: 0;
+}
+
+.callout[data-callout="columns"] > .callout-content > * {
+  min-width: 0;
+  margin-block: 0;
+}
+
+@media print {
+  .callout[data-callout="columns"] > .callout-content > * {
+    break-inside: avoid;
+  }
+}

@@ -29,10 +29,12 @@ def css_body():
     return COMMENT_RE.sub("", theme_source())
 
 
-def custom_properties(selector):
-    """Custom properties declared in blocks whose selector list contains exactly `selector`."""
+def custom_properties(selector, css=None):
+    """Custom properties declared in blocks whose selector list contains exactly `selector`.
+
+    Reads theme.css unless comment-free `css` is given."""
     found = {}
-    for selectors, declarations in BLOCK_RE.findall(css_body()):
+    for selectors, declarations in BLOCK_RE.findall(css_body() if css is None else css):
         if selector not in [s.strip() for s in selectors.split(",")]:
             continue
         for declaration in declarations.split(";"):

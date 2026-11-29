@@ -1,0 +1,88 @@
+/*
+ * accession-wide.css - Part of Accession (https://github.com/LaansDole/obsidian-accession)
+ *
+ * What it does:
+ *   Lets tables, note embeds, images and canvas embeds use the full width of the pane while
+ *   prose keeps its line width. Tables fill the pane and get zebra ledger rows; in reading
+ *   view the header row stays in sight while a long table scrolls.
+ *   The break-out only shows when a line width is in force (Obsidian's "Readable line length",
+ *   or Accession's "Readable line width" option). The table treatment always applies.
+ *
+ * How to use:
+ *   Enable the snippet, then add to the note's frontmatter:
+ *
+ *     ---
+ *     cssclasses: wide
+ *     ---
+ *
+ *   No special markdown: ordinary tables, ![[Note]], ![[image.png]] and ![[Board.canvas]].
+ *
+ * Uses Obsidian's own variables, so it also works under the default theme.
+ */
+
+/* Reading view: the sizer lets go of the measure and each prose block takes it instead. */
+.markdown-preview-view.wide.is-readable-line-width .markdown-preview-sizer {
+  max-width: none;
+}
+
+.markdown-preview-view.wide.is-readable-line-width .markdown-preview-sizer > div {
+  max-width: var(--file-line-width);
+  margin-inline: auto;
+}
+
+.markdown-preview-view.wide.is-readable-line-width .markdown-preview-sizer > div:is(.el-table, :has(> p > .internal-embed, > .internal-embed, > p > img)) {
+  max-width: none;
+}
+
+/* Editor: the same, line by line. Tables, embeds and images are widgets, not lines. */
+.markdown-source-view.mod-cm6.wide.is-readable-line-width :is(.cm-sizer, .cm-content) {
+  max-width: none;
+}
+
+.markdown-source-view.mod-cm6.wide.is-readable-line-width .cm-sizer > :not(.cm-contentContainer),
+.markdown-source-view.mod-cm6.wide.is-readable-line-width .cm-content > :is(.cm-line, .cm-callout) {
+  max-width: var(--file-line-width);
+  margin-inline: auto;
+}
+
+.markdown-source-view.mod-cm6.wide.is-readable-line-width .cm-content > .cm-line.HyperMD-table-row {
+  max-width: none;
+}
+
+/* Ledger tables. */
+.wide {
+  --table-row-alt-background: color-mix(in srgb, var(--text-normal) 4%, transparent);
+}
+
+.wide :is(.markdown-preview-sizer, .cm-table-widget) table {
+  width: 100%;
+}
+
+/* The view's top padding moves onto the page so the header row can stick to the very top
+   of the pane (a sticky cell stops at its scroller's padding edge). */
+.markdown-preview-view.wide {
+  padding-block-start: 0;
+}
+
+.markdown-preview-view.wide > .markdown-preview-sizer {
+  padding-block-start: var(--size-4-8);
+}
+
+.markdown-preview-view.wide table > thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--background-primary);
+  /* a collapsed border scrolls away from a sticky cell; an inset shadow stays */
+  box-shadow: inset 0 -1px 0 var(--table-header-border-color);
+}
+
+.wide :is(.markdown-preview-sizer, .cm-content) :is(.image-embed, .canvas-embed) :is(img, .canvas-minimap) {
+  max-width: 100%;
+}
+
+@media print {
+  .markdown-preview-view.wide table > thead > tr > th {
+    position: static;
+  }
+}

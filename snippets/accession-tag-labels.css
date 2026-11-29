@@ -1,0 +1,90 @@
+/*
+ * accession-tag-labels.css - Part of Accession (https://github.com/LaansDole/obsidian-accession)
+ *
+ * What it does:
+ *   Gives five working tags their own label colour and a small mark in front of the name, so
+ *   they can be told apart without relying on colour:
+ *
+ *     #todo       red     square
+ *     #idea       ochre   asterisk
+ *     #question   violet  question mark
+ *     #source     blue    section sign
+ *     #status/*   green   diamond      (#status/active, #status/done, ...)
+ *
+ *   Works in reading view and in the editor. In reading view nested tags follow their parent
+ *   (#todo/urgent is a #todo); in the editor that is only certain for #status/*.
+ *   Every colour is at least 4.5:1 against the note background in light and dark,
+ *   under Accession and under the default theme (checked by tests/test_snippets.py).
+ *
+ * How to use:
+ *   Global. Enable the snippet, then write the tags as usual: #todo, #idea, #question,
+ *   #source, #status/active.
+ */
+
+.theme-light {
+  --accession-tag-todo: #963d3e;
+  --accession-tag-idea: #765806;
+  --accession-tag-question: #694b96;
+  --accession-tag-source: #285e9f;
+  --accession-tag-status: #197037;
+}
+
+.theme-dark {
+  --accession-tag-todo: #f19e9b;
+  --accession-tag-idea: #cfb47c;
+  --accession-tag-question: #c1a9ee;
+  --accession-tag-source: #8cbaf7;
+  --accession-tag-status: #88ca95;
+}
+
+/* Which label. In the editor Obsidian writes the tag name into a class (cm-tag-<name>); a nested
+   tag's class is matched by its parent's prefix, so #status... is matched loosely there. */
+a.tag:is([href="#todo" i], [href^="#todo/" i]),
+.cm-hashtag:is(.cm-tag-todo, [class*="cm-tag-todo/"]) { --accession-tag: var(--accession-tag-todo); }
+
+a.tag:is([href="#idea" i], [href^="#idea/" i]),
+.cm-hashtag:is(.cm-tag-idea, [class*="cm-tag-idea/"]) { --accession-tag: var(--accession-tag-idea); }
+
+a.tag:is([href="#question" i], [href^="#question/" i]),
+.cm-hashtag:is(.cm-tag-question, [class*="cm-tag-question/"]) { --accession-tag: var(--accession-tag-question); }
+
+a.tag:is([href="#source" i], [href^="#source/" i]),
+.cm-hashtag:is(.cm-tag-source, [class*="cm-tag-source/"]) { --accession-tag: var(--accession-tag-source); }
+
+a.tag[href^="#status/" i],
+.cm-hashtag[class*="cm-tag-status"] { --accession-tag: var(--accession-tag-status); }
+
+/* The label: its own ink on the note's ground, outlined in the same ink. Set through Obsidian's
+   tag variables so the theme's tag shape (pill or label) is kept. */
+a.tag:is([href="#todo" i], [href^="#todo/" i], [href="#idea" i], [href^="#idea/" i], [href="#question" i], [href^="#question/" i], [href="#source" i], [href^="#source/" i], [href^="#status/" i]),
+.cm-hashtag:is(.cm-tag-todo, .cm-tag-idea, .cm-tag-question, .cm-tag-source, [class*="cm-tag-todo/"], [class*="cm-tag-idea/"], [class*="cm-tag-question/"], [class*="cm-tag-source/"], [class*="cm-tag-status"]) {
+  --tag-color: var(--accession-tag);
+  --tag-color-hover: var(--accession-tag);
+  --tag-background: transparent;
+  --tag-background-hover: color-mix(in srgb, var(--accession-tag) 12%, transparent);
+  --tag-border-width: 1px;
+  --tag-border-color: color-mix(in srgb, var(--accession-tag) 55%, transparent);
+  --tag-border-color-hover: var(--accession-tag);
+}
+
+/* The mark. */
+a.tag:is([href="#todo" i], [href^="#todo/" i])::before,
+.cm-hashtag-begin:is(.cm-tag-todo, [class*="cm-tag-todo/"])::before { content: "\25A1\00A0"; }
+
+a.tag:is([href="#idea" i], [href^="#idea/" i])::before,
+.cm-hashtag-begin:is(.cm-tag-idea, [class*="cm-tag-idea/"])::before { content: "*\00A0"; }
+
+a.tag:is([href="#question" i], [href^="#question/" i])::before,
+.cm-hashtag-begin:is(.cm-tag-question, [class*="cm-tag-question/"])::before { content: "?\00A0"; }
+
+a.tag:is([href="#source" i], [href^="#source/" i])::before,
+.cm-hashtag-begin:is(.cm-tag-source, [class*="cm-tag-source/"])::before { content: "\00A7\00A0"; }
+
+a.tag[href^="#status/" i]::before,
+.cm-hashtag-begin[class*="cm-tag-status"]::before { content: "\25C6\00A0"; }
+
+a.tag::before,
+.cm-hashtag-begin::before {
+  font-family: var(--font-monospace);
+  font-weight: 600;
+}

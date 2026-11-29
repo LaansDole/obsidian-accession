@@ -1,0 +1,92 @@
+/*
+ * accession-image-plates.css - Part of Accession (https://github.com/LaansDole/obsidian-accession)
+ *
+ * What it does:
+ *   An embedded image that carries alt text gets a figure-style caption under it: a mono
+ *   plate number ("PLATE 3") and the alt text. Images without alt text (Obsidian then uses
+ *   the file name) are left as they are. With `cssclasses: plates`, images written on
+ *   consecutive lines are arranged as a grid of plates.
+ *
+ * How to use:
+ *   Global for captions. Enable the snippet, then give an embed its caption after a bar:
+ *
+ *     ![[marsh-transect.png|Transect B at low water, looking north]]
+ *
+ *   For the grid, add `cssclasses: plates` to the frontmatter and put the images on
+ *   consecutive lines with no blank line between them:
+ *
+ *     ![[sheet-014.png|Sheet 14, Salicornia]]
+ *     ![[sheet-015.png|Sheet 15, Spartina]]
+ *     ![[sheet-016.png|Sheet 16, Limonium]]
+ *
+ * Limits: only vault embeds (![[...]]) can be captioned; a plain markdown image
+ * ![alt](https://...) has no element for CSS to write a caption on. Plate numbers count the
+ * images Obsidian has rendered: in a very long note it unloads far-off sections, so numbers
+ * can restart there. A size (![[a.png|300]]) is not a caption and gets none.
+ *
+ * Uses Obsidian's own variables, so it also works under the default theme.
+ */
+
+.markdown-preview-sizer,
+.markdown-source-view.mod-cm6 .cm-content {
+  counter-reset: accession-plate;
+}
+
+.image-embed[alt]:not([alt=""], [alt$=".png" i], [alt$=".jpg" i], [alt$=".jpeg" i], [alt$=".gif" i], [alt$=".webp" i], [alt$=".svg" i], [alt$=".avif" i], [alt$=".bmp" i]) {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.75em;
+  align-items: baseline;
+  max-width: 100%;
+  vertical-align: top;
+  counter-increment: accession-plate;
+}
+
+.image-embed[alt]:not([alt=""], [alt$=".png" i], [alt$=".jpg" i], [alt$=".jpeg" i], [alt$=".gif" i], [alt$=".webp" i], [alt$=".svg" i], [alt$=".avif" i], [alt$=".bmp" i]) > :is(img, .image-wrapper) {
+  grid-column: 1 / -1;
+}
+
+.image-embed[alt]:not([alt=""], [alt$=".png" i], [alt$=".jpg" i], [alt$=".jpeg" i], [alt$=".gif" i], [alt$=".webp" i], [alt$=".svg" i], [alt$=".avif" i], [alt$=".bmp" i])::before {
+  content: "Plate " counter(accession-plate);
+  grid-row: 2;
+  grid-column: 1;
+  padding-block-start: 0.5em;
+  font-family: var(--font-monospace);
+  font-size: var(--font-smallest);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-faint);
+}
+
+.image-embed[alt]:not([alt=""], [alt$=".png" i], [alt$=".jpg" i], [alt$=".jpeg" i], [alt$=".gif" i], [alt$=".webp" i], [alt$=".svg" i], [alt$=".avif" i], [alt$=".bmp" i])::after {
+  content: attr(alt);
+  grid-row: 2;
+  grid-column: 2;
+  padding-block-start: 0.5em;
+  font-size: var(--font-small);
+  line-height: var(--line-height-tight);
+  color: var(--text-muted);
+}
+
+/* cssclasses: plates - images on consecutive lines share a paragraph; lay that out as a grid. */
+.markdown-preview-view.plates p:has(> .image-embed ~ .image-embed) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--size-4-4);
+  align-items: start;
+}
+
+.markdown-preview-view.plates p:has(> .image-embed ~ .image-embed) > br {
+  display: none;
+}
+
+.markdown-preview-view.plates p:has(> .image-embed ~ .image-embed) > .image-embed img {
+  width: 100%;
+}
+
+@media print {
+  .image-embed {
+    break-inside: avoid;
+  }
+}

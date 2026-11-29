@@ -1,0 +1,41 @@
+/*
+ * accession-hide-chrome.css - Part of Accession (https://github.com/LaansDole/obsidian-accession)
+ *
+ * What it does:
+ *   Calm mode for the whole window. The ribbon icons, the icons in the tab bar and the note
+ *   header (new tab, tab list, sidebar toggles, back/forward, view actions) and the status bar
+ *   fade out until you need them. Nothing is removed: every control keeps its place and comes
+ *   back when the pointer is over its strip or when it receives keyboard focus (Tab), and
+ *   every command stays in the command palette. Tab titles and the note stay visible.
+ *   Desktop only; on mobile the snippet does nothing.
+ *
+ * How to use:
+ *   Global. Enable the snippet to switch calm mode on, disable it to switch it off
+ *   (Settings > Appearance > CSS snippets). No cssclasses, no markdown.
+ *
+ * Related: Accession's "Focus mode" option (Style Settings) dims the sidebars instead. The two
+ * can be used together. The fade is 150ms and is removed under the OS "Reduce motion" setting.
+ */
+
+body:not(.is-mobile) .workspace-ribbon > :is(.side-dock-actions, .side-dock-settings),
+body:not(.is-mobile) .workspace-tab-header-container > :is(.workspace-tab-header-new-tab, .workspace-tab-header-tab-list, .sidebar-toggle-button),
+body:not(.is-mobile) .workspace-tab-header-inner-icon,
+body:not(.is-mobile) .view-header :is(.view-header-nav-buttons, .view-actions),
+body:not(.is-mobile) .status-bar > .status-bar-item {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+body:not(.is-mobile) .workspace-ribbon:is(:hover, :focus-within) > :is(.side-dock-actions, .side-dock-settings),
+body:not(.is-mobile) .workspace-tab-header-container:is(:hover, :focus-within) > :is(.workspace-tab-header-new-tab, .workspace-tab-header-tab-list, .sidebar-toggle-button),
+body:not(.is-mobile) .workspace-tab-header-container:is(:hover, :focus-within) .workspace-tab-header-inner-icon,
+body:not(.is-mobile) .view-header:is(:hover, :focus-within) :is(.view-header-nav-buttons, .view-actions),
+body:not(.is-mobile) .status-bar:is(:hover, :focus-within) > .status-bar-item {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:not(.is-mobile) :is(.side-dock-actions, .side-dock-settings, .workspace-tab-header-new-tab, .workspace-tab-header-tab-list, .sidebar-toggle-button, .workspace-tab-header-inner-icon, .view-header-nav-buttons, .view-actions, .status-bar-item) {
+    transition: none;
+  }
+}

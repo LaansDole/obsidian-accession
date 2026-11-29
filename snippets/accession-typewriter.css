@@ -1,0 +1,41 @@
+/*
+ * accession-typewriter.css - Part of Accession (https://github.com/LaansDole/obsidian-accession)
+ *
+ * What it does:
+ *   Focus writing for long drafts. While the editor has the cursor, every line except the one
+ *   being written steps back; the active line stays at full strength. Nothing is hidden and
+ *   the dimming lifts as soon as the editor loses focus (so reading and scrolling a note you
+ *   are not typing in looks normal). Reading view is untouched.
+ *
+ * How to use:
+ *   Global. Enable the snippet to switch it on, disable it to switch it off
+ *   (Settings > Appearance > CSS snippets). No cssclasses, no markdown.
+ *
+ * The fade is 150ms and is removed under the OS "Reduce motion" setting.
+ * Uses no theme variables, so it also works under the default theme.
+ */
+
+.markdown-source-view.mod-cm6 .cm-editor.cm-focused .cm-content > :not(.cm-active) {
+  opacity: 0.42;
+}
+
+.markdown-source-view.mod-cm6 .cm-content > * {
+  transition: opacity 150ms ease-out;
+}
+
+/* A block being pointed at (a table, an embed, a callout) comes back so it can be read. */
+.markdown-source-view.mod-cm6 .cm-editor.cm-focused .cm-content > :not(.cm-line):hover {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .markdown-source-view.mod-cm6 .cm-content > * {
+    transition: none;
+  }
+}
+
+@media print {
+  .markdown-source-view.mod-cm6 .cm-editor.cm-focused .cm-content > :not(.cm-active) {
+    opacity: 1;
+  }
+}
